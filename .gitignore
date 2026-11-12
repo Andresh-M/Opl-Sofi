@@ -1,0 +1,5 @@
+# Contiene el token de Authorization de n8n: no versionar
+data/agent_tools.json
+
+# Archivos temporales
+*.tmp
