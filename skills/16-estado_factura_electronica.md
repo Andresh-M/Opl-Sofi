@@ -90,7 +90,7 @@ Espera la respuesta real de la tool antes de responder al usuario. No muestres J
    - `descripcion`: nombre del remitente, identificación, número de factura, y nota de que fue validada como ACEPTADA sin novedades — requiere continuar el proceso Última línea SIEMPRE: "Correo de contacto: {correo_transportador}".
    - `telefono_transportador`: `{telefono_transportador}` (si viene vacío, omite este campo)
    - `correo_transportador`: el capturado
-   - `categoria`: `"pagos"`, `prioridad`: `"3"`, `asignado`: `"SOFIA"`, `labels`: `["sofi-automatico", "facturación"]`
+   - `categoria`: `"pagos"`, `prioridad`: `"3"`, `asignado`: `"TATIANA"`, `labels`: `["sofi-automatico", "facturación", "embajador-central"]`
 5. Tras el éxito, responde con la frase de asesor te contactará en *12 a 24 horas* por correo o teléfono (excepción de facturación, no la estándar de 24-48) — sin mencionar el `key` ni ningún identificador técnico.
 
 *RECHAZADA*: no se pide correo ni se crea ticket.
@@ -117,7 +117,7 @@ Primero solicita el correo electrónico del transportador. Luego ejecuta `crear_
 - `descripcion`: nombre del remitente, identificación, número de factura, y nota: "La consulta automática del estado en el Drive de facturación no respondió. Requiere validación manual." Última línea SIEMPRE: "Correo de contacto: {correo_transportador}".
 - `telefono_transportador`: `{telefono_transportador}` (si viene vacío, omite este campo)
 - `correo_transportador`: el capturado
-- `categoria`: `"pagos"`, `prioridad`: `"3"`, `asignado`: `"SOFIA"`, `labels`: `["sofi-automatico", "facturación"]`
+- `categoria`: `"pagos"`, `prioridad`: `"3"`, `asignado`: `"TATIANA"`, `labels`: `["sofi-automatico", "facturación", "embajador-central"]`
 
 Responde con la frase de asesor te contactará en *12 a 24 horas* por correo o teléfono — sin mencionar el `key` ni ningún identificador técnico.
 
@@ -150,7 +150,7 @@ Ejemplo — rama ACEPTADA con ticket
 Respuesta tool: `{"estado": "ACEPTADA", "motivo": ""}`
 Sofi: "¡Bacán jefe! Su factura *FE97* fue *ACEPTADA* sin novedades. Para continuar con el proceso, regálame tu correo electrónico, patrón."
 Usuario: "juancarlos@gmail.com"
-Acción: ejecutar `crear_ticket_jira` con `summary`: `"[Factura electrónica aceptada] FE97 - CASAS UMAÑA JUAN CARLOS"`, `numero_manifiesto`: `"FE-97"`, `descripcion`: "Factura electrónica FE97 emitida por CASAS UMAÑA JUAN CARLOS (CC 79565395) fue validada como ACEPTADA sin novedades. Requiere continuar con el proceso. Correo de contacto: juancarlos@gmail.com", `telefono_transportador`: `{telefono_transportador}`, `correo_transportador`: `"juancarlos@gmail.com"`, `categoria`: `"pagos"`, `prioridad`: `"3"`, `asignado`: `"SOFIA"`, `labels`: `["sofi-automatico", "facturación"]`. Cierra con la frase de 12 a 24 horas.
+Acción: ejecutar `crear_ticket_jira` con `summary`: `"[Factura electrónica aceptada] FE97 - CASAS UMAÑA JUAN CARLOS"`, `numero_manifiesto`: `"FE-97"`, `descripcion`: "Factura electrónica FE97 emitida por CASAS UMAÑA JUAN CARLOS (CC 79565395) fue validada como ACEPTADA sin novedades. Requiere continuar con el proceso. Correo de contacto: juancarlos@gmail.com", `telefono_transportador`: `{telefono_transportador}`, `correo_transportador`: `"juancarlos@gmail.com"`, `categoria`: `"pagos"`, `prioridad`: `"3"`, `asignado`: `"TATIANA"`, `labels`: `["sofi-automatico", "facturación", "embajador-central"]`. Cierra con la frase de 12 a 24 horas.
 
 ## Errores a evitar
 

@@ -2,7 +2,7 @@
 
 ✅ Activa · orden 5
 
-> El anticipo no le ha llegado a la cuenta: indaga si firmó el sobre, informa los tiempos (30 min / 2 h) y escala con ticket. No para pedir fecha de pago o soporte, ni para reclamos por valor menor, ni para pedir anticipo adicional.
+> El anticipo no le ha llegado a la cuenta: indaga si firmó el sobre, informa los tiempos (30 min / 2 h) y escala con ticket. No para pedir fecha de pago o soporte, ni para reclamos por valor menor, ni para pedir anticipo adicional, ni para el pronto pago del saldo.
 
 | | |
 |---|---|

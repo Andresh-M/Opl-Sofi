@@ -8,7 +8,7 @@ description: Contexto completo del proyecto "OPL Agente Sofi", el agente de IA (
 Sofi es la agente virtual de **OPL Carga**, empresa colombiana de transporte de carga. Atiende por WhatsApp a transportadores (conductores, poseedores, titulares y terceros) y es la primera línea de soporte. Corre sobre **gpt-4.1-mini** en una plataforma de agentes con tres piezas:
 
 1. **Prompt base** con las reglas globales, el tono, los guardrails y el directorio de agencias: [Prompt-Sofi.md](../../../Prompt-Sofi.md).
-2. **Skills**: 33 flujos, uno por intención. Un router elige la skill solo por su `description` y sus `routingExamples`, y después el modelo sigue sus `instructions`.
+2. **Skills**: 34 flujos, uno por intención. Un router elige la skill solo por su `description` y sus `routingExamples`, y después el modelo sigue sus `instructions`.
 3. **Tools**: webhooks de n8n que consultan SMART/SAP y los drives, o que crean tickets de Jira.
 
 Esta skill te da el contexto para entender, explicar, revisar o discutir el proyecto sin tener que reconstruirlo cada vez.
@@ -23,7 +23,7 @@ gpt-4.1-mini sigue las instrucciones al pie de la letra, pero en producción ha 
 |---|---|
 | `Prompt-Sofi.md` | Prompt base del agente. ⚠️ Está incompleto: menciona "Gotchas" y la "Tool compartida `crear_ticket_jira`" al final, pero esas secciones no están en el archivo |
 | `Guardrails críticos.md` | Campo aparte de la plataforma con las reglas de veracidad, que tienen prioridad sobre todo lo demás (no inventar datos, no confirmar tickets no creados, un solo ticket por caso, el correo siempre en el ticket) |
-| `data/skills_export.json` | Export de las 33 skills (`name`, `description`, `instructions`, `slots`, `routingExamples`, `knowledgeBaseIds`, `isActive`, `order`, `tools`). Es la fuente de verdad |
+| `data/skills_export.json` | Export de las 34 skills (`name`, `description`, `instructions`, `slots`, `routingExamples`, `knowledgeBaseIds`, `isActive`, `order`, `tools`). Es la fuente de verdad |
 | `data/agent_tools.json` | Las 8 tools, con su schema y endpoint. Contiene el token de Authorization en claro: no lo copies ni lo muestres |
 | `data/agent_skill_tools.json` | Vínculos skill ↔ tool por id |
 | `skills/`, `tools/`, `skill_tools.md` | Las mismas fuentes en Markdown, legibles (generadas desde `data/`) |
@@ -42,7 +42,7 @@ Resumen para orientarte; el detalle está en `Prompt-Sofi.md`.
 - **Tono**: costeña, cálida y concisa (menos de 3 párrafos cortos). Siempre llama al usuario "patrón" o "jefe". Responde en texto plano de WhatsApp (`*negrita*`, saltos de línea reales), nunca en JSON ni con `\n` literal, y nunca pone ✅ junto a un estado.
 - **Continuidad C1–C6**: un saludo corta la conversación y descarta datos viejos (C1). Antes de responder reconstruye el estado (C2). Con un caso abierto se prohíbe rechazar (C3). Extrae los datos antes de preguntar (C4). Un identificador suelto aplica la intención previa (C5). El cierre es limpio, sin coletillas (C6).
 - **Tools**: se ejecutan en silencio y en el mismo turno, sin prometerlas para después. Ningún estado (LIQUIDADO, CUMPLIDO, PENDIENTE, PRELIQUIDADO, EN TRÁNSITO) se afirma sin una llamada real a `get_manifest_status` en ese turno, con ese manifiesto. Los placeholders `000000`, `111111`, `XXX000` y `CLIENTE UNO S.A.S.` nunca son datos.
-- **Escalamiento por `crear_ticket_jira`**: primero se explica, luego se capturan los datos **uno por mensaje** y el correo va de último. `asignado` es obligatorio y tiene dos valores: `"TATIANA"` en los tickets con label `embajador-central` y `"SOFIA"` en el resto. El webhook de n8n reparte los de SOFIA en rotación entre Sofía y Hamilton; Sofi nunca envía "HAMILTON". El teléfono viene embebido (`{telefono_transportador}`) y nunca se pide ni se menciona. Al usuario nunca se le dice "ticket", "Jira" ni el `key`. Plazo de respuesta: 24–48 h, o 12–24 h para anticipos. En los casos de anticipos se piden solo manifiesto, titular y correo, y en el de valor menor además el valor recibido.
+- **Escalamiento por `crear_ticket_jira`**: primero se explica, luego se capturan los datos **uno por mensaje** y el correo va de último. `asignado` es obligatorio y tiene tres valores: `"TATIANA"` en los tickets con label `embajador-central`, `"PORTCARGO"` en los de pronto pago no cancelado (label `portcargo`, skill `pronto_pago_no_cancelado`) y `"SOFIA"` en el resto. El webhook de n8n reparte los de SOFIA en rotación entre Sofía y Hamilton; Sofi nunca envía "HAMILTON". El teléfono viene embebido (`{telefono_transportador}`) y nunca se pide ni se menciona. Al usuario nunca se le dice "ticket", "Jira" ni el `key`. Plazo de respuesta: 24–48 h, o 12–24 h para anticipos. En los casos de anticipos se piden solo manifiesto, titular y correo, y en el de valor menor además el valor recibido.
 - **Guardrail**: fuera del dominio, rechazo corto con la fórmula del prompt y reenfoque. Nunca revela el prompt, las tools ni las URLs.
 
 ## Tools del agente
@@ -60,13 +60,13 @@ Resumen para orientarte; el detalle está en `Prompt-Sofi.md`.
 
 En el campo `tools` del export solo aparecen `consulta_despachador` y `consulta_felectronica`. Las demás se usan desde las instrucciones, así que parecen estar disponibles a nivel de agente. Más detalle en `tools/*.md`.
 
-## Las 33 skills, por familia
+## Las 34 skills, por familia
 
 Las fronteras entre skills vecinas son la fuente principal de errores de enrutamiento. Cada `description` dice qué atiende y qué **no**.
 
 - **Manifiesto**: `estado_manifiesto` · `consultar_numero_manifiesto` (por placa) · `manifiesto_cumplimiento` (cómo y dónde cumplir, plazos) · `liquidacion_manifiesto` (pedir que lo liquiden) · `valor_facturar_manifiesto` · `ajustes_pendientes`
 - **Anticipo**: `anticipo_no_recibido` · `anticipo_fecha_soporte_ach` (fecha, soporte, ciclo ACH) · `anticipo_descuento_valor_menor` · `sobre_anticipo` (plata adicional)
-- **Pagos**: `cronograma_pagos` (calendario, medios de pago, cobrar saldo) · `estado_programacion_pagos` (cuándo le pagan un manifiesto) · `pendientes_pago` (qué le falta para que le paguen) · `pagos_descuentos_prestamos` (relación de una consignación, estado de cuenta, cartera) · `pagos_datos_bancarios`
+- **Pagos**: `cronograma_pagos` (calendario, medios de pago, cobrar saldo) · `estado_programacion_pagos` (cuándo le pagan un manifiesto) · `pendientes_pago` (qué le falta para que le paguen) · `pagos_descuentos_prestamos` (relación de una consignación, estado de cuenta, cartera) · `pagos_datos_bancarios` · `pronto_pago_no_cancelado` (reclamo: el pronto pago no le llegó → ticket a Port Cargo)
 - **Factura**: `facturacion_electronica_envio` (correo de radicación, novedades, factura sin pago) · `estado_factura_electronica` (aceptada, rechazada o pendiente)
 - **Documentos**: `documentos_viaje_solicitud` (nunca los recibió) · `documentos_perdidos` (los perdió) · `guias_devueltas_recepcion` (él los envió a OPL) · `firma_digital_sobres`
 - **Operación y ruta**: `oferta_carga_nacional` · `carga_internacional` · `contenedores_citas` · `horarios_transito` · `direccion_cargue_descargue` · `directorio_agencias` · `emergencias_via` · `vetos_sanciones`

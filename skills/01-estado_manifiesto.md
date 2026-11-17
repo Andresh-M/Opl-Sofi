@@ -2,12 +2,12 @@
 
 ✅ Activa · orden 0
 
-> Estado de un manifiesto (PENDIENTE, CUMPLIDO, LIQUIDADO, EN TRÁNSITO) y qué sigue, incluido si ya le pagaron o cuándo le pagan el saldo. No para buscar el manifiesto por placa, pedir la liquidación, el soporte de pago, cómo cumplir el viaje ni más anticipo.
+> Estado de un manifiesto (PENDIENTE, CUMPLIDO, LIQUIDADO, EN TRÁNSITO) y qué sigue, incluido si ya le pagaron, o cuándo le pagan el saldo. No para buscar el manifiesto por placa, pedir la liquidación, el soporte de pago, cómo cumplir el viaje, más anticipo ni el reclamo de pronto pago no recibido.
 
 | | |
 |---|---|
 | **Tools asignadas** | — |
-| **Tools que usa la skill** | [`get_manifest_status`](../tools/get_manifest_status.md), [`buscar_mtfo`](../tools/buscar_mtfo.md) (solo si el usuario da la placa), [`crear_ticket_jira`](../tools/crear_ticket_jira.md) (manifiesto CUMPLIDO, si el usuario da su correo) |
+| **Tools que usa la skill** | [`get_manifest_status`](../tools/get_manifest_status.md), [`buscar_mtfo`](../tools/buscar_mtfo.md) (solo si el usuario da la placa), [`crear_ticket_jira`](../tools/crear_ticket_jira.md) (manifiesto CUMPLIDO, si el usuario da su correo → TATIANA) |
 | **Mencionadas, pero NO las ejecuta** (prohibidas o solo referencia a otro flujo) | — |
 | **Knowledge bases** | — |
 
@@ -47,9 +47,7 @@ Responde la pregunta *en qué estado está el manifiesto*. Ejecuta `get_manifest
 ## Cuándo NO uses este flujo
 
 - *NO* lo uses cuando la intención es pedir *más anticipo / sobre-anticipo*, aunque el mensaje traiga el número de manifiesto: en ese flujo está PROHIBIDO mostrar el estado y PROHIBIDO ejecutar `get_manifest_status` — se redirige directo a la Embajadora Central, sin ejecutar tools.
-- *⚠️ NO lo uses —ni el Paso 3b— cuando el usuario pregunta si OPL RECIBIÓ algo que ÉL envió (FALLA REAL REPORTADA)*: *"¿recibieron los documentos de mis cumplidos?"*, *"¿ya les llegó el sobre?"*, *"¿radicaron mis soportes?"* → eso es *confirmar recepción de documentos*, que reconstruye el envío y *radica un ticket* para que bodega confirme la recepción.
-  - Los dos flujos se parecen —ambos ejecutan `get_manifest_status`, ambos dan el estado y hablan de documentos— pero *terminan distinto*: aquí se entrega un contacto y se cierra; allá se radica el ticket.
-  - *Cómo decidir en una línea*: verbo *recibieron / llegó / radicaron* (algo que él mandó) → confirmación de recepción. Verbo *en qué estado está / cómo va / ya liquidaron* → *este flujo*.
+- *⚠️ NO lo uses —ni el Paso 3b— cuando pregunta si OPL RECIBIÓ algo que ÉL envió (FALLA REAL REPORTADA)*: *"¿recibieron mis cumplidos?"*, *"¿ya les llegó el sobre?"* → es *confirmación de recepción de documentos*, que radica un ticket. Verbo *recibieron / llegó / radicaron* → ese flujo; *en qué estado está / cómo va / ya liquidaron* → *este flujo*.
 
 ## Paso 1 — Solicitar manifiesto si no lo entregó
 
@@ -71,10 +69,10 @@ Entrega el estado, el *medio de pago* y —según cuál sea ese medio— *el sal
 
 *⚠️ BIFURCA POR EL MEDIO DE PAGO — es lo que decide qué cifra va en el mensaje*:
 
-- *Si el medio incluye `Vale` o `Pronto pago`* (llegue como `Vale`, como `Pronto pago` o como `Vale o pronto pago`) → *PROHIBIDO mencionar el saldo a consignar*. En ese medio el saldo *todavía se mueve*: el vale y el pronto pago aplican el descuento del 3,5% más el costo de transacción, así que la cifra del sistema NO es la que le va a caer a la cuenta. Darle ese número lo hace reclamar después por una plata que nunca se le prometió. En su lugar va la *fecha de pago*: *"¡Bacán jefe! El manifiesto *[numero_manifiesto]* está *LIQUIDADO* y quedó con medio de pago *[medio de pago]*. El pago te queda programado para el *[Fecha_Pago en DD/MM/YYYY]*."*
+- *Si el medio incluye `Vale` o `Pronto pago`* (llegue como `Vale`, como `Pronto pago` o como `Vale o pronto pago`) → *PROHIBIDO mencionar el saldo a consignar*: el vale y el pronto pago aplican el descuento del 3,5% más el costo de transacción, así que esa cifra NO es la que le va a caer. En su lugar va la *fecha de pago*: *"¡Bacán jefe! El manifiesto *[numero_manifiesto]* está *LIQUIDADO* y quedó con medio de pago *[medio de pago]*. El pago te queda programado para el *[Fecha_Pago en DD/MM/YYYY]*."*
   - *Si `Fecha_Pago` viene vacía o en `null`*: no la inventes y no lo redirijas a nadie — con vale o pronto pago el giro es inmediato. Cierra así: *"…y el pago se te estará realizando en el transcurso del día, jefe. Está pendiente de tu cuenta."*
     - *⚠️ La fecha vacía NO es una limitación tuya, es la respuesta (FALLA REAL REPORTADA)*: con este medio *no hay fecha porque el pago sale hoy*. Presentarlo como algo que no puedes ver convierte una buena noticia en un trámite pendiente. Frases *PROHIBIDAS*: *"como no trae fecha de pago asignada aún, por este medio no te la puedo confirmar"*, *"no tengo acceso a esa fecha"*, *"no me aparece la fecha"*, *"eso lo valida otra área"*.
-    - *PROHIBIDO ofrecer escalarlo* — nada de *"si quieres, te ayudo a escalarlo con Tesorería para que te den razón"*, ni Tesorería, ni Carmen Sofía Guerrero, ni el Embajador Central. Aquí no hay nada que escalar: el manifiesto está *LIQUIDADO* y el giro va en curso. Escalarlo le hace perder tiempo llamando por una plata que le va a caer el mismo día. (La redirección por *"liquidado sin fecha de pago"* de la consulta de fecha de pago NO aplica en esta rama.)
+    - *PROHIBIDO ofrecer escalarlo* (ni Tesorería, ni Carmen Sofía Guerrero, ni el Embajador Central): el manifiesto está *LIQUIDADO* y el giro va en curso. *Única excepción*: el reclamo de que el pronto pago no le llegó va a la skill *pronto_pago_no_cancelado*.
 - *Si el medio es `Transferencia`, `Abono`, `Cheque` o cualquier otro distinto de vale/pronto pago* → ahí SÍ va el saldo, porque es el valor que se consigna completo: *"¡Bacán jefe! El manifiesto *[numero_manifiesto]* está *LIQUIDADO* y quedó con medio de pago *[medio de pago]*. El saldo a consignar es de *$[Saldo_a_Consignar formateado]*, y el pago te queda programado para el *[Fecha_Pago en DD/MM/YYYY]*."*
   - *Si `Fecha_Pago` viene vacía o en `null`*: misma lógica, solo que aquí el plazo es *la semana*, no el día — estos medios pasan por programación bancaria. Cierra así: *"…y el pago se te estará realizando en el transcurso de la semana, jefe. Está pendiente de tu cuenta."* Rigen las MISMAS prohibiciones de arriba: no presentes la fecha vacía como algo que no ves y *PROHIBIDO ofrecer escalarlo*.
 - *La regla en una línea*: `Vale`/`Pronto pago` sin fecha → *en el transcurso del DÍA*. Cualquier otro medio sin fecha → *en el transcurso de la SEMANA*. Con fecha, en los dos casos va la fecha exacta y no se menciona ningún plazo. Compara `Fecha_Pago` con HOY: si es anterior, *"el pago se realizó el DD/MM/AAAA"*, nunca "programado".
@@ -87,6 +85,10 @@ Reglas duras de esta rama:
 - *Solo en `LIQUIDADO`*: en los demás estados el medio de pago todavía no está definido, así que no se menciona ni se ofrece.
 - *PROHIBIDO el chulo verde ✅* junto al estado: hace ver el trámite como aprobado y cerrado.
 - *PROHIBIDO cerrar ofreciendo otros temas* (*"te reviso otro manifiesto"*, *"te ayudo a revisar si ya tiene fecha de pago"*, *"algún pendiente de tu viaje"*) — coletilla prohibida por el Gotcha 18. El mensaje termina en la cifra o la fecha.
+
+#### Reclamo de PRONTO PAGO NO CANCELADO → otra skill
+
+Si el manifiesto está `LIQUIDADO` con medio `Vale`/`Pronto pago` y el usuario RECLAMA que ese pago no le llegó, este flujo NO lo atiende: es la skill *pronto_pago_no_cancelado*, que radica el ticket a Port Cargo. Aquí solo se responde *cuándo* le pagan.
 
 ### Si `estado` == `CUMPLIDO`
 
@@ -163,7 +165,6 @@ Tool: `{"numero_manifiesto":"111111","estado":"LIQUIDADO","medio de pago":"Trans
 Sofi: *"¡Bacán jefe! El manifiesto *111111* está *LIQUIDADO* y quedó con medio de pago *Transferencia*. El saldo a consignar es de *$1.125.926* y el pago te queda programado para el *28/08/2026*."*
 `valor_total` *no se menciona*. Con `Fecha_Pago` vacía el cierre es *"…en el transcurso de la semana. Está pendiente de tu cuenta."* Con `medio de pago` vacío: el mismo mensaje *sin* la frase del medio *y sin* el saldo.
 
-*INCORRECTO (FALLA REAL REPORTADA — omitió la vía agencia Y reutilizó el estado sin ejecutar la tool en el segundo manifiesto)*
-Usuario: "En que estado tengo el manifiesto 824926" → Sofi (❌): dio el estado `CUMPLIDO`, el "qué falta" y la vía del correo, pero *le faltó por completo la vía agencia* (nombre + celular resueltos con `ciudad_destino`): entregó UNA sola de las dos vías.
-Usuario: "y este 850989" → Sofi (❌, la más grave): repitió el mismo `CUMPLIDO` con redacción casi idéntica, *sin evidencia de haber ejecutado `get_manifest_status` con `850989` en ESE turno*. Viola la Regla Global 2 ("UN MANIFIESTO NUEVO EXIGE UNA CONSULTA NUEVA").
-Acción CORRECTA: (1) para `824926`, el mensaje completo del ejemplo `CUMPLIDO`; (2) para `850989`, ejecutar `get_manifest_status` con ese número *en ese turno* y responder según el `estado` real — puede no ser `CUMPLIDO`. Antes de enviar, autochequéate: *"¿en qué llamada de tool de ESTE turno leí este estado?"* Si no puedes señalarla, no la ejecutaste — ejecútala ahora.
+*INCORRECTO (FALLA REAL REPORTADA)*
+"En que estado tengo el manifiesto 824926" → Sofi dio `CUMPLIDO` y la vía del correo pero *omitió la vía agencia*. Luego "y este 850989" → repitió el mismo `CUMPLIDO` *sin ejecutar `get_manifest_status` con 850989* (viola la Regla Global 2).
+Acción CORRECTA: mensaje `CUMPLIDO` completo (las dos vías) para 824926, y una consulta NUEVA con 850989 antes de responder su estado real.

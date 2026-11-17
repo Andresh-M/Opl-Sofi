@@ -7,7 +7,7 @@
 | | |
 |---|---|
 | **Tools asignadas** | — |
-| **Tools que usa la skill** | [`get_manifest_status`](../tools/get_manifest_status.md), [`buscar_mtfo`](../tools/buscar_mtfo.md) (solo si el usuario da la placa), [`crear_ticket_jira`](../tools/crear_ticket_jira.md) (manifiesto CUMPLIDO, si el usuario da su correo) |
+| **Tools que usa la skill** | [`get_manifest_status`](../tools/get_manifest_status.md), [`buscar_mtfo`](../tools/buscar_mtfo.md) (solo si el usuario da la placa), [`crear_ticket_jira`](../tools/crear_ticket_jira.md) (manifiesto CUMPLIDO, si el usuario da su correo → TATIANA) |
 | **Mencionadas, pero NO las ejecuta** (prohibidas o solo referencia a otro flujo) | — |
 | **Knowledge bases** | — |
 
@@ -83,10 +83,14 @@ La respuesta real de `get_manifest_status` trae `estado` y puede traer el saldo 
 
 ### B. Liquidado pero sin fecha de pago aún (`Fecha_Liquidacion` con valor, `Fecha_Pago` vacío)
 
-- *Si el medio incluye `Vale` o `Pronto pago`*: el giro sale *en el transcurso del día* y NO se redirige a nadie (no hay nada que escalar):
+- *Si el medio incluye `Vale` o `Pronto pago`*: el giro sale *en el transcurso del día* y NO se redirige a nadie (no hay nada que escalar, salvo que el usuario reclame que no le llegó → rama B2):
   *"¡Buenas noticias, jefe! Su manifiesto *[numero_manifiesto]* ya está liquidado, con medio de pago *[medio de pago]*. El pago se le estará realizando en el transcurso del día. Esté pendiente de su cuenta."*
 - *Con los demás medios (o si `medio de pago` viene vacío)*:
   *"Patrón, su manifiesto *[numero_manifiesto]* ya está liquidado pero aún no tiene fecha de pago asignada en la programación de la semana en curso. Te voy a redirigir con *Carmen Sofía Guerrero (Servicio al Transportador — Programación de Pagos) — 3102571225* para que valide directamente si tiene alguna novedad o se encuentra en revisión para incluirlo en la programación de esta semana."*
+
+### B2. Pronto pago NO cancelado
+
+Si el usuario RECLAMA que el pronto pago (o vale) de un manifiesto LIQUIDADO no le llegó, este flujo NO lo atiende: es la skill *pronto_pago_no_cancelado*, que radica el ticket a Port Cargo.
 
 ### C1. CUMPLIDO — misma respuesta que la consulta de estado del manifiesto
 

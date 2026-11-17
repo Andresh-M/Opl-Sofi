@@ -48,6 +48,7 @@ Fuentes: [data/agent_skill_tools.json](data/agent_skill_tools.json) (vínculos p
 | [vehiculos_equipos](skills/31-vehiculos_equipos.md) |  |  |  |  |  |  |  |  |
 | [direccion_cargue_descargue](skills/32-direccion_cargue_descargue.md) | ○ | ● |  |  |  |  | ○ |  |
 | [directorio_agencias](skills/33-directorio_agencias.md) | ○ | ● |  |  |  |  | ○ |  |
+| [pronto_pago_no_cancelado](skills/34-pronto_pago_no_cancelado.md) | ○ |  |  |  | ○ |  | ○ |  |
 
 ## Vínculos crudos (`agent_skill_tools`)
 

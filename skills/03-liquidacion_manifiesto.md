@@ -2,7 +2,7 @@
 
 ✅ Activa · orden 2
 
-> Pide que le LIQUIDEN el manifiesto (incluido por pronto pago) o el soporte o comprobante de pago de uno ya LIQUIDADO: verifica el estado y radica ticket o da el contacto que aplique. No para explicar los medios de pago, el valor a facturar ni liquidación laboral.
+> Pide que le LIQUIDEN el manifiesto (incluido por pronto pago) o el soporte o comprobante de pago de uno ya LIQUIDADO: verifica el estado y radica ticket o da el contacto que aplique. No para explicar los medios de pago, el valor a facturar, liquidación laboral ni el pronto pago ya liquidado que no le llegó.
 
 | | |
 |---|---|
