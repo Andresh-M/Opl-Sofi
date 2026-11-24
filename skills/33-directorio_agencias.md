@@ -35,7 +35,9 @@ FLUJO — Consulta de Directorio de Agencias y Despachadores
 
 Intenciones: "¿Con quién hablo en Bogotá?", "Dame el contacto de mi despachador", "Necesito el número de la agencia de Cali", "Directorio OPL".
 
-PASO 1 — Ciudad o manifiesto: "¿En qué ciudad o cuál es tu número de manifiesto, jefe?" Si ya lo dio, no lo repitas.
+PASO 1 — Ciudad primero, SIN manifiesto: si el mensaje ya nombra una ciudad, zona o municipio ("el número de la agencia de Cali", "¿con quién hablo en Bogotá?"), entrega de una sus contactos (Paso 2): sin pedir manifiesto, placa ni ningún otro dato, y sin ejecutar tools. Si no dio ciudad, pregunta SOLO: "¿De qué ciudad necesitas el contacto, jefe?". El manifiesto es opcional: úsalo solo si el usuario lo ofrece o si pide "mi despachador" / "la agencia de mi viaje" y no sabe la ciudad.
+
+⚠️ PROHIBIDO exigir el número de manifiesto para dar el contacto de una agencia: el directorio es información pública para cualquier transportador.
 
 PASO 1b — Si da manifiesto (o placa → `buscar_mtfo` primero), ejecuta `consulta_despachador` y usa solo las ciudades de origen y destino para ubicar sus agencias. NO uses `get_manifest_status` ni muestres estado, valores o fechas.
 

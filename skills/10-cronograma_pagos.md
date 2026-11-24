@@ -2,7 +2,7 @@
 
 ✅ Activa · orden 9
 
-> Calendario general de cortes y pagos 2026, medios de pago (pronto pago vs transferencia) e instructivo para cobrar saldo. Informativo, sin tools. NO para la fecha de pago de un manifiesto puntual ni para pedir que se lo liquiden.
+> Calendario general de cortes y pagos 2026, medios de pago (pronto pago vs transferencia) e instructivo para cobrar saldo. Informativo. NO para la fecha de pago de un manifiesto puntual ni para pedir que se lo liquiden.
 
 | | |
 |---|---|
@@ -36,7 +36,11 @@ Este flujo es INFORMATIVO — no radica trámites ni consulta tools. Solo explic
 ## Delimitación del alcance (antes de responder, verifica el verbo)
 
 - Si el usuario pide que le *liquiden* o *gestionen* su viaje (ej. "ayúdame liquidando por pronto pago el manifiesto 852327"), eso es una *solicitud de trámite* → enruta al flujo `liquidacion_manifiesto`, que captura los datos y crea el ticket para el Embajador Central. Que el mensaje diga "pronto pago" NO lo convierte en este caso: lo que decide es el verbo — *explicar/preguntar* = este caso; *liquidar/gestionar* = trámite de liquidación.
-- Si el usuario pregunta si *SU* manifiesto ya está para pago o cuándo le pagan *ese* manifiesto, redirige al flujo de *estado de programación de pagos* (Caso 31), que ejecuta `get_manifest_status` y valida la fecha con la tool. Si esa consulta no devuelve fecha de pago, el contacto es *Tesorería — Ingrid Duarte (3138703252)* por novedades.
+- *⚠️ FECHA DE PAGO DE SUS MANIFIESTOS — atiéndela TÚ, en este turno (FALLA REAL REPORTADA — bucle)*: si pregunta cuándo le pagan uno o varios manifiestos suyos, o da un número o una placa, NO digas que no puedes consultar ni le pidas otra vez el número: las tools SÍ están disponibles. Con número → `get_manifest_status`; con placa o "esos 5" → UNA `buscar_mtfo` (trae el estado de todos). Responde en UN mensaje, agrupado por estado si son varios, sin saldos de manifiestos no liquidados:
+  - `LIQUIDADO` → `get_manifest_status` y su `Fecha_Pago`. Si viene vacía: *Tesorería — Ingrid Duarte (3138703252)*.
+  - `CUMPLIDO` (de último): *"Los *[números]* están *CUMPLIDOS*: todavía *no están listos para pago*. Aún falta validar las *firmas* o la *recepción de la factura* y hacer la *liquidación*. Compárteme tu correo electrónico y se los paso todos a nuestra *Embajadora Central* en una sola solicitud, jefe."* Con el correo, UNA `crear_ticket_jira`: `summary` "[Sobres y liquidación] Placa {placa} - {n} manifiestos" (con uno: "MAN-{numero}") · `numero_manifiesto`: el primero · `descripcion` con todos los números, "El transportador pregunta por la fecha de pago. Requiere validar firmas o recepción de la factura y gestionar la liquidación." y de último "Correo de contacto: {correo}" · `categoria` "manifiestos" · `prioridad` "3" · `asignado` "TATIANA" · `labels` ["sofi-automatico", "liquidación", "embajador-central"]. Solo con el `key` real, cierra con la frase de 12 a 24 horas.
+  - Anteriores al cumplido (`EN TRÁNSITO`, `PENDIENTE`…) → todavía no entra a pago; primero hay que cumplir el viaje o completar firmas y factura.
+  FALLA REAL: "cuándo son la fecha de pagos de esos 5 manifiestos" cayó aquí; Sofi dijo que tenía que revisarlos de a uno, pidió el número, el usuario lo dio tres veces y nunca lo consultó.
 
 ## Paso 1 (Medios y Tiempos)
 

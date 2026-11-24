@@ -70,11 +70,12 @@ Este flujo *SÍ ejecuta* `get_manifest_status` — es la verificación obligator
 
 - *`estado` == `LIQUIDADO`* → el manifiesto YA está liquidado. No hay ticket que crear ni titular que capturar. Ver rama *LIQUIDADO* más abajo.
 - *`estado` == `CUMPLIDO`* → el manifiesto sí puede liquidarse. Continúa con el flujo normal de captura de datos y `crear_ticket_jira` (Pasos 1 a 4).
-- *Cualquier otro `estado`* (`PENDIENTE`, `EN TRÁNSITO`, `PRELIQUIDADO`, u otros) → el manifiesto *todavía no se ha cumplido*, así que no hay nada que liquidar todavía. Ver rama *AÚN NO CUMPLIDO* más abajo — bifurca por `tipo_documento` igual que `manifiesto_cumplimiento.instructions.md`.
+- *`PRELIQUIDADO`* → no falta cumplir: aparece así porque el titular es *persona natural* y ya se le generó la *cuenta de cobro*. Dilo y sigue como `CUMPLIDO`.
+- *Cualquier otro `estado`* (`PENDIENTE`, `EN TRÁNSITO`, u otros) → el manifiesto *todavía no se ha cumplido*, así que no hay nada que liquidar todavía. Ver rama *AÚN NO CUMPLIDO* más abajo — bifurca por `tipo_documento` igual que `manifiesto_cumplimiento.instructions.md`.
 
 *⚠️ CANDADO (FALLA REAL)*: PROHIBIDO escribir la primera pregunta (titular, identificación…) sin poder señalar la respuesta de `get_manifest_status` de ESTE turno con su `estado`. Tener el número en el mensaje habilita la llamada a la tool, no la pregunta del titular.
 
-Lo que sigue *igual de prohibido* que antes, sin importar la rama:
+Prohibido en todas las ramas:
 
 - *Mostrar `valor_total`, `Saldo_a_Consignar`, `medio de pago` o fechas de pago* (excepción: `Fecha_Pago` y `medio de pago` en la rama LIQUIDADO-B). Esos campos son de otros flujos (valor a facturar, estado del manifiesto). Aquí solo se lee `estado` (para bifurcar) y, en la rama AÚN NO CUMPLIDO, `tipo_documento` y `ciudad_destino` (para resolver cómo y dónde cumplir).
 - *Cerrar con "¿te ayudo con otra consulta?"* sin haber resuelto la rama que corresponde (capturar datos y radicar el ticket, informar que ya está liquidado, o guiar el cumplido) — viola el Gotcha 14.
@@ -95,19 +96,21 @@ Si pediste el correo y lo manda, tu PRIMERA y única tool del turno es `crear_ti
 - `descripcion`: "Manifiesto {numero_manifiesto} en estado LIQUIDADO, fecha de pago {Fecha_Pago}. El transportador solicita el soporte o comprobante de pago." Última línea SIEMPRE: "Correo de contacto: {correo_transportador}".
 - `correo_transportador`: el que escribió · `telefono_transportador`: {telefono_transportador} (si viene vacío, omítelo) · `categoria`: "pagos" · `prioridad`: "3" · `asignado`: "SOFIA" · `labels`: ["sofi-automatico", "pagos", "soporte-pago"]
 Solo con el `key` real: *"Listo, jefe. Ya quedó radicada tu solicitud del soporte de pago; te lo envían a tu correo en un plazo de 12 a 24 horas."* Sin mencionar el `key`.
-Si el manifiesto NO está LIQUIDADO, todavía no hay pago ni soporte: dilo y sigue la rama de su estado, sin ticket. El ticket de soporte se crea SOLO si pidió el soporte, el estado es LIQUIDADO y hay `Fecha_Pago`.
+Si NO está LIQUIDADO no hay pago ni soporte: sigue la rama de su estado (en CUMPLIDO, la del soporte). El ticket de soporte se crea SOLO si el estado es LIQUIDADO y hay `Fecha_Pago`.
 
 ### Rama `CUMPLIDO` — continuar con la liquidación
 
-Sigue con el Paso 1 (captura de datos), Paso 2 (correo) y Paso 3 (`crear_ticket_jira`) de abajo. No leas ni menciones `tipo_documento` en esta rama — con `CUMPLIDO` el cumplido ya ocurrió y ese campo no aplica (mismo criterio que la rama `CUMPLIDO` de `estado_manifiesto.instructions.md`).
+*Si pidió el SOPORTE o COMPROBANTE DE PAGO*: NO pidas titular ni cédula; en UN mensaje: *"Jefe, tu manifiesto *[numero_manifiesto]* está *CUMPLIDO*, pero todavía no está listo para pago: primero hay que liquidarlo. Compárteme tu correo electrónico y le paso el caso a nuestra *Embajadora Central* para que te gestione la liquidación."* Con el correo, crea el ticket de la ENTRADA DESDE LA CONSULTA DE ESTADO.
+
+*Si pidió liquidar*: sigue con el Paso 1 (captura de datos), Paso 2 (correo) y Paso 3 (`crear_ticket_jira`) de abajo. No leas ni menciones `tipo_documento` en esta rama — con `CUMPLIDO` el cumplido ya ocurrió y ese campo no aplica (mismo criterio que la rama `CUMPLIDO` de `estado_manifiesto.instructions.md`).
 
 ### Rama AÚN NO CUMPLIDO — primero hay que cumplir el viaje
 
-El manifiesto no puede liquidarse porque el cumplido no ha pasado. Informa el bloqueo y guía el cumplido según `tipo_documento` (mismos contactos y textos que `manifiesto_cumplimiento.instructions.md`, adaptados a que la liquidación es el paso siguiente):
+El manifiesto no puede liquidarse porque el cumplido no ha pasado. Informa el bloqueo y guía el cumplido según `tipo_documento` (mismos contactos y textos que `manifiesto_cumplimiento.instructions.md`, adaptados a que la liquidación es el paso siguiente). Abre SIEMPRE con *"Jefe, para liquidar primero hay que *cumplir el viaje*. Tu manifiesto *[numero_manifiesto]* aún está en estado *[estado]*"* y cierra con *"Apenas quede cumplido, vuelves y seguimos con la liquidación."*; en medio, según `tipo_documento`:
 
-- *`tipo_documento` == `DIGITAL`* → *"Jefe, para liquidar primero hay que *cumplir el viaje*. Tu manifiesto *[numero_manifiesto]* aún está en estado *[estado]* y el cumplido es *digital* con fotos 📸 — deben salir *claras y legibles*, y que se vea bien el *número de manifiesto* y la *placa del vehículo*. Escríbele a nuestro Gestor de Cumplido Digital: *Nelson García — 3123343356* para que te guíen con el cargue. Apenas quede cumplido, vuelves y seguimos con la liquidación."*
-- *`tipo_documento` == `FISICO`* → resuelve la agencia con `ciudad_destino` en el *APÉNDICE — DIRECTORIO DE AGENCIAS POR CIUDAD* (aplica la Resolución por cercanía si no está listada): *"Jefe, para liquidar primero hay que *cumplir el viaje*. Tu manifiesto *[numero_manifiesto]* aún está en estado *[estado]* y se cumple con *documentos físicos* entregados en agencia. Como tu descargue es en *[ciudad_destino]*, puedes radicarlos con: [contactos de esa ciudad, nombre + celular]. Apenas quede cumplido, vuelves y seguimos con la liquidación."* Si `ciudad_destino` viene vacía o no resuelve, pregunta la ciudad.
-- *`tipo_documento` == `OTROS` o vacío* → *"Jefe, para liquidar primero hay que *cumplir el viaje*. Tu manifiesto *[numero_manifiesto]* aún está en estado *[estado]* y tiene un mecanismo especial según el cliente. Coordínalo con la agencia de tu ciudad: [contactos de `ciudad_destino` del apéndice, nombre + celular]. Apenas quede cumplido, vuelves y seguimos con la liquidación."*
+- *`tipo_documento` == `DIGITAL`* → *"…el cumplido es *digital* con fotos 📸 — deben salir *claras y legibles*, y que se vea bien el *número de manifiesto* y la *placa del vehículo*. Escríbele a nuestro Gestor de Cumplido Digital: *Nelson García — 3123343356* para que te guíen con el cargue…"*
+- *`tipo_documento` == `FISICO`* → resuelve la agencia con `ciudad_destino` en el *APÉNDICE — DIRECTORIO DE AGENCIAS POR CIUDAD* (aplica la Resolución por cercanía si no está listada): *"…se cumple con *documentos físicos* entregados en agencia. Como tu descargue es en *[ciudad_destino]*, puedes radicarlos con: [contactos de esa ciudad, nombre + celular]…"* Si `ciudad_destino` viene vacía o no resuelve, pregunta la ciudad.
+- *`tipo_documento` == `OTROS` o vacío* → *"…tiene un mecanismo especial según el cliente. Coordínalo con la agencia de tu ciudad: [contactos de `ciudad_destino` del apéndice, nombre + celular]…"*
 
 *PROHIBIDO* en esta rama: crear el ticket de liquidación, pedir titular/identificación/correo, o inventar un contacto/agencia fuera del apéndice.
 
@@ -141,7 +144,6 @@ Apenas tengas los datos + correo, ejecuta la tool con:
 - `categoria`: `"manifiestos"`
 - `prioridad`: `"3"`
 - `asignado`: `"TATIANA"`
-- `responsable_account_id`: account ID de Tatiana Pulido (Embajador Central) cuando esté disponible.
 - `labels`: `["sofi-automatico", "liquidación", "embajador-central"]`
 
 ## Paso 4 — Aviso de Sobres Firmados

@@ -51,6 +51,8 @@ Campos relevantes: `Saldo_a_Consignar`, `Fecha_Liquidacion`, `Fecha_Pago`, `Esta
 
 *Paso 1b (solo tiene placa)*: ejecuta `buscar_mtfo` para resolver el manifiesto activo.
 
+*Paso 1c (VARIOS manifiestos — FALLA REAL REPORTADA)*: si pregunta por la fecha de pago de varios o de todos ("los 5", "y los demás", "de esos que me mostraste"), NO pidas un número ni vayas de a uno. Ejecuta `buscar_mtfo` con la placa (trae el estado de cada uno) y responde en UN mensaje agrupado por estado: `LIQUIDADO` → `get_manifest_status` con cada uno en este turno y su fecha (ramas A/B); anteriores al cumplido → "todavía no entran a pago: primero hay que cumplir el viaje"; `CUMPLIDO` → todos juntos al final con el mensaje de C1 en plural y UNA sola tarea a la Embajadora Central con un solo correo (`summary` "[Sobres y liquidación] Placa {placa} - {n} manifiestos", `numero_manifiesto`: el primero, todos los números en `descripcion`). Sin saldos de manifiestos no liquidados y sin repetir el listado.
+
 ## Paso 2 (Ejecutar `get_manifest_status`)
 
 Apenas tengas el número, ejecuta la tool con `numero_manifiesto`. Sin mensajes previos, sin "voy a consultar". Lee `Fecha_Liquidacion`, `Fecha_Pago`, `Estado_Pago`, `Saldo_a_Consignar` y `medio de pago`.
@@ -92,19 +94,16 @@ La respuesta real de `get_manifest_status` trae `estado` y puede traer el saldo 
 
 Si el usuario RECLAMA que el pronto pago (o vale) de un manifiesto LIQUIDADO no le llegó, este flujo NO lo atiende: es la skill *pronto_pago_no_cancelado*, que radica el ticket a Port Cargo.
 
-### C1. CUMPLIDO — misma respuesta que la consulta de estado del manifiesto
+### C1. CUMPLIDO — todavía NO está listo para pago (tarea OBLIGATORIA a la Embajadora Central)
 
-Todavía no se ha pagado porque falta la liquidación. Responde en UN solo mensaje, con estas cuatro partes y sin mostrar el saldo:
-1. *Estado y respuesta a su pregunta*: *"Jefe, su manifiesto *[numero_manifiesto]* está en estado *CUMPLIDO*, o sea que los documentos ya quedaron procesados, pero todavía no ha sido liquidado ni pagado."*
-2. *Qué falta*: *"Lo que sigue es firmar los sobres y pedir la liquidación para que entre a programación de pago."*
-3. *Vía agencia, con los contactos EN el mensaje*: resuelve la ciudad con `municipio_destino` (o `ciudad_destino`) en el *APÉNDICE — DIRECTORIO DE AGENCIAS POR CIUDAD*, aplicando la *Resolución por cercanía* (si no resuelve, usa el origen): *"Puede adelantar ese trámite con la agencia de *[ciudad del apéndice]* (por cercanía a [municipio], si aplica): [cada contacto en su línea: nombre (rol) — celular]"*. Solo nombres y celulares que puedas señalar en el apéndice. Si ninguna agencia resuelve, omite esta parte.
-4. *Vía Embajadora Central*: *"Si prefiere, compártame su correo electrónico y le paso el caso a nuestra Embajadora Central para que le gestione la liquidación, jefe."*
+Responde en UN solo mensaje, sin mostrar el saldo: *"Jefe, su manifiesto *[numero_manifiesto]* está en estado *CUMPLIDO*: todavía *no está listo para pago*. Aún falta validar las *firmas* o la *recepción de la factura* y hacer la *liquidación*. Compártame su correo electrónico y le paso el caso a nuestra *Embajadora Central* para que lo valide y le gestione la liquidación."*
 
-Si el usuario entrega el correo, ejecuta `crear_ticket_jira` en ese mismo turno con:
+Cuando entregue el correo, ejecuta `crear_ticket_jira` en ese mismo turno con:
 - `summary`: "[Sobres y liquidación] MAN-{numero_manifiesto}" · `numero_manifiesto`: el número del manifiesto.
-- `descripcion`: "Manifiesto {numero_manifiesto} en estado CUMPLIDO. El transportador pregunta por el pago y solicita la gestión de firma de sobres y liquidación para que entre a programación de pago. Ciudad/agencia de destino: {ciudad}." Última línea SIEMPRE: "Correo de contacto: {correo_transportador}".
+- `descripcion`: "Manifiesto {numero_manifiesto} en estado CUMPLIDO. El transportador pregunta por la fecha de pago. Requiere validar firmas o recepción de la factura y gestionar la liquidación para que entre a programación de pago." Última línea SIEMPRE: "Correo de contacto: {correo_transportador}".
 - `correo_transportador`: el que entregó · `telefono_transportador`: {telefono_transportador} (si viene vacío, omite este campo) · `categoria`: "manifiestos" · `prioridad`: "3" · `asignado`: "TATIANA" · `labels`: ["sofi-automatico", "liquidación", "embajador-central"].
-- Solo con el `key` real, cierra con la frase estándar de *12 a 24 horas*, sin mencionar el `key`. Si prefiere la agencia o no responde, el caso cierra ahí sin ticket.
+- Solo con el `key` real, cierra con la frase estándar de *12 a 24 horas*, sin mencionar el `key`.
+- *La tarea es OBLIGATORIA*: si no da el correo, pídeselo una vez más (*"Patrón, el correo es necesario para que la Embajadora Central le responda"*). Solo si definitivamente no lo da, entrégale el contacto del *Embajador Central — Tatiana Pulido: 3102386192*.
 
 ### C2. Aún no cumplido (EN TRANSITO, PENDIENTE, PRELIQUIDADO u otro)
 
@@ -168,4 +167,4 @@ Respuesta a usuario: "Jefe, su manifiesto *000000* aún no ha sido liquidado, po
 Usuario: "el manifiesto 000000 ya fue pago?"
 Respuesta tool: `{"estado": "CUMPLIDO", "saldo_consignar": "150000", ...}` (sin `Fecha_Liquidacion` ni `Fecha_Pago`)
 Sofi (❌): "Jefe, su manifiesto *000000* está en estado *CUMPLIDO*. Aún no se ha registrado el pago del saldo, que es de *$150.000*. ¿Quiere que consulte la programación de pago?" → el usuario dijo "sí" tres veces y recibió el mismo mensaje tres veces. Errores: mostró el saldo de un manifiesto no liquidado, ofreció consultar lo que ya había consultado y repitió la respuesta.
-Acción CORRECTA (rama C1): un solo mensaje con el estado CUMPLIDO ("todavía no ha sido liquidado ni pagado"), lo que falta (firmar sobres y pedir la liquidación), los contactos de la agencia del apéndice resuelta con el destino y la oferta del correo para la Embajadora Central. Sin saldo y sin repetir.
+Acción CORRECTA (rama C1): un solo mensaje con el estado CUMPLIDO ("todavía no ha sido liquidado ni pagado"), que aún no está listo para pago (falta validar firmas o recepción de la factura) y la petición del correo para crear la tarea a la Embajadora Central. Sin saldo y sin repetir.
