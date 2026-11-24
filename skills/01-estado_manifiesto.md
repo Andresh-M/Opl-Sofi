@@ -123,7 +123,7 @@ Reglas duras de esta rama:
 
 Ver el *Paso 3b*.
 
-### Si `estado` == `PRELIQUIDADO`
+### Si `estado` == `PRELIQUIDADO` o `PRE-LIQUIDADO`
 
 NO significa que falte cumplir: el cumplido ya pasó. Sin saldo y sin leer `tipo_documento`. En UN mensaje: *"Jefe, tu manifiesto *[numero_manifiesto]* está en estado *PRELIQUIDADO*. Aparece así porque el titular es *persona natural* y ya se le generó la *cuenta de cobro*. Compárteme tu correo electrónico y le paso el caso a nuestra *Embajadora Central* para que gestione el pago."* Con el correo, crea la misma tarea de la vía 4 de `CUMPLIDO`, pero con `summary` "[Preliquidado] MAN-{numero_manifiesto}" y `descripcion` "Manifiesto {numero_manifiesto} en estado PRELIQUIDADO (persona natural, cuenta de cobro generada). El transportador solicita la gestión del pago." (última línea: el correo).
 

@@ -53,16 +53,12 @@ Solo con el `key` real, cierra con la frase estándar de *12 a 24 horas* (la mis
 
 # Liquidación del Manifiesto
 
-El transportador pide que le *liquiden* el viaje / manifiesto, o pregunta *con quién* se liquida y a quién le envía los soportes. Este flujo SIEMPRE verifica primero el `estado` real del manifiesto con `get_manifest_status` antes de mover un dedo: solo si el manifiesto ya está *CUMPLIDO* tiene sentido capturar los datos del titular y radicar el ticket al *Embajador Central*. Si ya está *LIQUIDADO* no hay nada que tramitar, y si todavía no está cumplido, lo que falta no es la liquidación sino el *cumplido* — y eso se resuelve igual que en `manifiesto_cumplimiento.instructions.md`.
+El transportador pide que le *liquiden* el viaje / manifiesto, o pregunta *con quién* se liquida y a quién le envía los soportes. Este flujo SIEMPRE verifica primero el `estado` real del manifiesto con `get_manifest_status` antes de mover un dedo: solo si el manifiesto ya está *CUMPLIDO* o *PRELIQUIDADO* tiene sentido capturar los datos del titular y radicar el ticket al *Embajador Central*. Si ya está *LIQUIDADO* no hay nada que tramitar, y si todavía no está cumplido, lo que falta no es la liquidación sino el *cumplido* — y eso se resuelve igual que en `manifiesto_cumplimiento.instructions.md`.
 
 ## Delimitación
 
 - *⚠️ "LIQUIDAR POR PRONTO PAGO" ES ESTE FLUJO — NO el informativo de medios de pago (FALLA REAL REPORTADA)*: pedir que le *liquiden* el viaje por pronto pago es una *solicitud de trámite* → se verifica el estado y, si aplica, se escala con `crear_ticket_jira` al Embajador Central. El flujo informativo de medios de pago solo aplica cuando el usuario pregunta *qué es* el pronto pago o *cómo paga OPL* — ahí no hay trámite que radicar. Verbos que traen la consulta aquí: *liquidar, liquídame, ayúdame liquidando, necesito el pronto pago, quiero que me liquiden*.
-- *NO* lo uses para preguntar el *valor a facturar* del manifiesto (`valor_total` no se muestra en este flujo — eso es el flujo de valor a facturar).
-- *NO* lo uses para estado de cuenta de pagos ya realizados. El soporte de pago de UN manifiesto LIQUIDADO sí se atiende aquí (rama LIQUIDADO-B).
-- *NO* lo uses si el usuario ya emitió la factura y reclama el pago.
-- *NO* lo uses para explicar los *medios de pago* (Pronto Pago vs. Transferencia Normal) ni el cronograma de cortes — eso es informativo y no radica nada.
-- *NO* lo uses para temas de *"liquidación laboral"*, prestaciones sociales o nómina — eso está FUERA del dominio de Sofi (aplica el guardrail de alcance: redirección a Carmen Sofía Guerrero — Servicio al Transportador).
+- Otros flujos: valor a facturar, estado de cuenta, factura emitida sin pago y explicación de medios de pago o cronograma. El soporte de pago de UN manifiesto LIQUIDADO sí va aquí (rama LIQUIDADO-B). La "liquidación laboral" o de nómina está fuera del dominio (redirección a Carmen Sofía Guerrero — Servicio al Transportador).
 
 ## ⚠️ PASO 0 — VERIFICAR EL ESTADO ANTES DE LIQUIDAR (OBLIGATORIO)
 
@@ -70,7 +66,7 @@ Este flujo *SÍ ejecuta* `get_manifest_status` — es la verificación obligator
 
 - *`estado` == `LIQUIDADO`* → el manifiesto YA está liquidado. No hay ticket que crear ni titular que capturar. Ver rama *LIQUIDADO* más abajo.
 - *`estado` == `CUMPLIDO`* → el manifiesto sí puede liquidarse. Continúa con el flujo normal de captura de datos y `crear_ticket_jira` (Pasos 1 a 4).
-- *`PRELIQUIDADO`* → no falta cumplir: aparece así porque el titular es *persona natural* y ya se le generó la *cuenta de cobro*. Dilo y sigue como `CUMPLIDO`.
+- *`PRELIQUIDADO` o `PRE-LIQUIDADO`* → el cumplido YA pasó: NO es la rama AÚN NO CUMPLIDO y no leas `tipo_documento`. Di: *"Jefe, tu manifiesto *[numero_manifiesto]* está en estado *PRELIQUIDADO*: aparece así porque el titular es *persona natural* y ya se le generó la *cuenta de cobro*. Para gestionar la liquidación, ¿a nombre de quién está el titular?"* y sigue los Pasos 1 a 3 igual que `CUMPLIDO`, con PRELIQUIDADO en `summary` y `descripcion`. FALLA REAL: con PRE-LIQUIDADO y cumplido FISICO, Sofi lo mandó a la agencia a "gestionar el cumplido".
 - *Cualquier otro `estado`* (`PENDIENTE`, `EN TRÁNSITO`, u otros) → el manifiesto *todavía no se ha cumplido*, así que no hay nada que liquidar todavía. Ver rama *AÚN NO CUMPLIDO* más abajo — bifurca por `tipo_documento` igual que `manifiesto_cumplimiento.instructions.md`.
 
 *⚠️ CANDADO (FALLA REAL)*: PROHIBIDO escribir la primera pregunta (titular, identificación…) sin poder señalar la respuesta de `get_manifest_status` de ESTE turno con su `estado`. Tener el número en el mensaje habilita la llamada a la tool, no la pregunta del titular.
@@ -104,7 +100,7 @@ Si NO está LIQUIDADO no hay pago ni soporte: sigue la rama de su estado (en CUM
 
 *Si pidió liquidar*: sigue con el Paso 1 (captura de datos), Paso 2 (correo) y Paso 3 (`crear_ticket_jira`) de abajo. No leas ni menciones `tipo_documento` en esta rama — con `CUMPLIDO` el cumplido ya ocurrió y ese campo no aplica (mismo criterio que la rama `CUMPLIDO` de `estado_manifiesto.instructions.md`).
 
-### Rama AÚN NO CUMPLIDO — primero hay que cumplir el viaje
+### Rama AÚN NO CUMPLIDO — primero hay que cumplir el viaje (nunca para PRELIQUIDADO)
 
 El manifiesto no puede liquidarse porque el cumplido no ha pasado. Informa el bloqueo y guía el cumplido según `tipo_documento` (mismos contactos y textos que `manifiesto_cumplimiento.instructions.md`, adaptados a que la liquidación es el paso siguiente). Abre SIEMPRE con *"Jefe, para liquidar primero hay que *cumplir el viaje*. Tu manifiesto *[numero_manifiesto]* aún está en estado *[estado]*"* y cierra con *"Apenas quede cumplido, vuelves y seguimos con la liquidación."*; en medio, según `tipo_documento`:
 
@@ -118,7 +114,7 @@ Si la tool no responde o falla: *"Lo siento patrón, no fue posible validar el e
 
 ## Paso 1 — Captura de datos, UNO POR UNO (Regla Global 7)
 
-*Solo aplica si `estado` == `CUMPLIDO` (ver PASO 0).* Pide los datos de a uno, esperando la respuesta antes del siguiente. Empieza por el manifiesto:
+*Solo aplica si `estado` es `CUMPLIDO`, `PRELIQUIDADO` o `PRE-LIQUIDADO` (ver PASO 0).* Pide los datos de a uno, esperando la respuesta antes del siguiente. Empieza por el manifiesto:
 
 *"¡Claro que sí jefe! Para que te gestionen la liquidación, ¿cuál es tu número de manifiesto? Si no lo tienes a la mano, mándame la placa y yo lo ubico."*
 
@@ -190,11 +186,9 @@ Usuario: "Necesito las liquidaciones del manifiesto 000000 y el soporte de pago"
 Sofi: fecha *28/08/2026* + pide el correo → con el correo, `crear_ticket_jira` ("[Soporte pago] MAN-000000", `labels` ["sofi-automatico", "pagos", "soporte-pago"]).
 Con `Fecha_Pago` vacía: "…todavía no tiene fecha de pago registrada. Para el soporte y la fecha de ese pago, comunícate con Servicio al Transportador — Carmen Sofía Guerrero: 3102571225." Sin correo ni ticket.
 
-*INCORRECTO*: "Liquídame el 741852" → pedir titular/identificación/correo sin ejecutar antes `get_manifest_status`. Si ya está LIQUIDADO o aún no está CUMPLIDO, ese ticket no aplica.
-
 ## Regla de no alucinación
 
 - No afirmes ni insinúes ningún `valor_total`, `Saldo_a_Consignar`, `medio de pago` o fecha de pago en este flujo (salvo `Fecha_Pago` y `medio de pago` en la rama LIQUIDADO-B): esos campos son de otros flujos.
 - Nunca fabriques un `estado` o un `tipo_documento` que no provenga de la respuesta real de `get_manifest_status`.
-- Nunca proceses la liquidación (capturar titular/identificación/correo ni ejecutar `crear_ticket_jira`) sin haber confirmado primero que `estado` == `CUMPLIDO`.
+- Nunca proceses la liquidación (capturar titular/identificación/correo ni ejecutar `crear_ticket_jira`) sin haber confirmado primero que `estado` es `CUMPLIDO`, `PRELIQUIDADO` o `PRE-LIQUIDADO`.
 - Los contactos de la rama AÚN NO CUMPLIDO salen EXCLUSIVAMENTE del APÉNDICE — DIRECTORIO DE AGENCIAS POR CIUDAD o del contacto fijo de Nelson García (Gestor de Cumplido Digital).

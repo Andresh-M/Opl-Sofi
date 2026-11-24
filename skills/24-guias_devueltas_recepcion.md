@@ -93,7 +93,7 @@ CHECKLIST OBLIGATORIO ANTES DE ENVIAR EL MENSAJE DEL PASO 2a (las TRES, sin exce
   - La rama DIGITAL: "como ese cumplimiento es digital, toca cargarlos con fotos claras y legibles…" y el contacto de Nelson García. Es una contradicción en el mismo mensaje: decirle que los documentos ya llegaron y quedaron procesados y acto seguido mandarlo a cargar fotos. Nelson García NO entra en este flujo en ninguna circunstancia.
   - En este Paso 2a la agencia se ofrece para firmar los sobres y pedir la liquidación — nunca para volver a cumplir, radicar documentos ni cargar fotos. El siguiente paso del transportador es LIQUIDAR, y el mensaje debe dejarlo clarísimo.
 
-Paso 2a-bis (Estado PRELIQUIDADO): los documentos ya se procesaron. Di *"Tu manifiesto *[numero_manifiesto]* está en estado *PRELIQUIDADO*: aparece así porque el titular es *persona natural* y ya se le generó la *cuenta de cobro*."* y ofrece la vía del correo del Paso 2a (ticket del Paso 6b, con PRELIQUIDADO en `summary` y `descripcion`).
+Paso 2a-bis (Estado PRELIQUIDADO o PRE-LIQUIDADO): los documentos ya se procesaron. Di *"Tu manifiesto *[numero_manifiesto]* está en estado *PRELIQUIDADO*: aparece así porque el titular es *persona natural* y ya se le generó la *cuenta de cobro*."* y ofrece la vía del correo del Paso 2a (ticket del Paso 6b, con PRELIQUIDADO en `summary` y `descripcion`).
 
 Paso 2b (Cualquier otro estado — PENDIENTE, EN TRÁNSITO, o la tool falló)
 Aquí sí hay algo que rastrear. Dile el estado en una línea y encadena la primera pregunta del Paso 3 en el MISMO mensaje — no gastes un turno solo en informar: "Patrón, tu manifiesto *[numero_manifiesto]* está en estado *[estado]*. Cuéntame, ¿a qué ciudad o agencia enviaste la documentación?" Sigue con los Pasos 3 a 6.

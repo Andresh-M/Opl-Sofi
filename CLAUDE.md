@@ -13,8 +13,9 @@ Responde en español. Haz commit solo cuando el usuario lo pida.
 
 ## Cómo se comporta la plataforma (aprendido en pruebas reales)
 
-- **El router elige la skill solo con `description` + `routingExamples`.** No lee las instrucciones ni, al parecer, el historial: "de esos 5 manifiestos" llega sin el listado previo.
-- **Un mensaje corto ("sí", "919134") no cambia de skill**: la conversación se queda en la última. Una skill que no puede resolver la pregunta produce un bucle.
+- **El router elige la skill con `description` + `routingExamples`**, no con las instrucciones, y re-enruta en cada turno.
+- **Un "sí" sigue la oferta del mensaje anterior de Sofi**: tras "si quieres, te digo qué falta para cumplirlos", el "sí" fue a `pendientes_pago`; tras "te digo cómo cumplirlos", a `manifiesto_cumplimiento`. Cerrar con una oferta le entrega el turno siguiente a otra skill. Un número suelto ("919134") sí se quedó en la skill anterior.
+- **En las pruebas, cada turno solo muestra UNA ronda de tools**: varias llamadas en paralelo sí (5 `get_manifest_status`), pero no se ha visto `buscar_mtfo` y luego `get_manifest_status` en el mismo turno. Si la plataforma no encadena, todo lo que dependa del resultado de otra tool cuesta un turno extra.
 - **Las tools están disponibles para todo el agente**, aunque el campo `tools` de la skill esté vacío. Una skill que dice "sin tools" hace que el modelo no se atreva a consultar.
 - **Las exclusiones en una description ("NO para saldos…") pueden atraer esas preguntas en vez de alejarlas.** Cubre una intención con texto positivo en la skill dueña y con ejemplos variados, no con la frase exacta de una prueba.
 - **Escribir la frase prohibida la refuerza**: Sofi repetía "uno por uno" porque las reglas lo nombraban. Describe la conducta correcta.
@@ -34,7 +35,7 @@ Decisiones vigentes:
 
 Pendientes abiertos (no los resuelvas sin preguntar):
 - **Significado de PENDIENTE.** `estado_manifiesto` manda a la agencia (falta el cumplido); `pendientes_pago` manda a Tatiana diciendo "falta firma, cuenta de cobro o factura". Según el Excel, el destino depende de la pregunta (estado → agencia, fila 11; pago → Embajador Central, fila 25) y PENDIENTE siempre significa "falta el cumplido". Falta confirmarlo con el negocio.
-- En `pagos_varios_manifiestos`, PENDIENTE sigue con el contacto de Tatiana y EN TRÁNSITO sin contacto (sin Nelson ni agencia) hasta resolver lo anterior.
+- En `pagos_varios_manifiestos` (2026-11-24, decisión del usuario): EN TRÁNSITO y PENDIENTE = falta cumplir el viaje; se consulta cada uno con `get_manifest_status` y se da DIGITAL → Nelson García, FÍSICO u otro → agencia de `ciudad_destino`. `pendientes_pago` sigue mandando PENDIENTE a Tatiana: falta alinearla.
 - Con dos tareas en el mismo turno, verificar que n8n no rechace la segunda por duplicado (mismo correo). Si Jira necesita buscar cada manifiesto, una tarea agrupada solo indexa el primero en `numero_manifiesto`.
 - **Description de `crear_ticket_jira`** mide ~1.037 caracteres y la plataforma corta en ~500: hay que condensarla o pasar reglas a los parámetros.
 - **Validación en n8n** propuesta: rechazar (HTTP 200, `ok: false`, sin `key`) los tickets de `categoria: "anticipos"` sin manifiesto numérico. Sin implementar. `numero_manifiesto` puede llevar `CC-…` o `FE-…` en otras skills.
