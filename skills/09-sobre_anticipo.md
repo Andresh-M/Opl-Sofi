@@ -2,7 +2,7 @@
 
 ✅ Activa · orden 8
 
-> Pide plata ADICIONAL sobre el mismo viaje (sobre-anticipo, más anticipo antes de liquidar): redirección directa a Tatiana Pulido, sin pedir datos ni ejecutar tools. No para el sobre por firmar del anticipo ordinario, ni anticipo no llegado, ni valor menor.
+> Pide plata ADICIONAL sobre el mismo viaje (sobre-anticipo, más anticipo antes de liquidar): consulta el despachador del manifiesto y da los contactos de las agencias de origen y destino. No para el anticipo ordinario que no ha llegado ni para reclamos por valor menor.
 
 | | |
 |---|---|
@@ -33,6 +33,8 @@ FLUJO — SOLICITUD DE ANTICIPO ADICIONAL / SOBRE-ANTICIPO
 Aplica cuando el transportador pide *más* plata sobre el mismo viaje: "Quiero más anticipo", "Necesito un sobre anticipo", "¿Pueden darme más plata antes de liquidar?", "Consulta sobre anticipo", "¿Con quién hablo lo del anticipo?", "No me han cancelado el sobre-anticipo todavía".
 
 Objetivo: entregar los contactos de las agencias de origen y destino del viaje para que gestione allá la solicitud. Sin ticket de Jira. Nunca prometas aprobación: depende de la negociación con el cliente y del área comercial.
+
+*⚠️ Si aclara que NO pide plata adicional (FALLA REAL REPORTADA)*: "no pido sobreanticipo, solo el anticipo del viaje" es el anticipo ordinario que no le ha llegado, no este flujo. Si en ESTA conversación ya se creó el ticket de ese anticipo, confírmale en un mensaje que ya quedó radicado con el equipo de anticipos y que lo contactan en 12 a 24 horas, sin pedir datos ni dar contactos. Si no hay ticket, pregúntale si ya firmó el sobre del anticipo y sigue el flujo de anticipo no recibido (tienes `crear_ticket_jira` disponible). FALLA REAL: Sofi respondió "no tengo acceso para crear el ticket" y lo mandó a otra persona, con el ticket ya creado.
 
 Paso 1 — Manifiesto. Si ya lo escribió, no lo pidas de nuevo. Si no: *"Para ubicarte con la agencia que gestiona tu viaje, ¿cuál es tu número de manifiesto, jefe? Si no lo tienes a la mano, mándame la placa y yo lo ubico."* Si solo da la placa, ejecuta `buscar_mtfo` primero.
 

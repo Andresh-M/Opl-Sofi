@@ -7,7 +7,7 @@ Responde en español. Haz commit solo cuando el usuario lo pida.
 ## Fuentes de verdad y cómo editar
 
 - `data/skills_export.json` manda. Cada `skills/NN-nombre.md` repite el `description`, los `routingExamples` y las `instructions` de una skill: **edita los dos en el mismo cambio** y deja el `.md` idéntico al export.
-- Las `instructions` del export usan `\r\n`; `Prompt-Sofi.md` usa `\n`. Edita con un script de Python que lea y escriba con `newline=''`, reemplace texto exacto (falla si no hay exactamente una coincidencia) y mida la longitud antes de escribir. Corre siempre un dry-run antes de `--write`.
+- Las `instructions` del export usan `\r\n`. Los `.md` pueden tener `\n` o `\r\n` según cómo los dejó git (`Prompt-Sofi.md` pasó a `\r\n` al cambiar de rama): detecta el salto en el script antes de reemplazar y mide con `len()` sobre el texto leído con `newline=''`. Edita con un script de Python que lea y escriba con `newline=''`, reemplace texto exacto (falla si no hay exactamente una coincidencia) y mida la longitud antes de escribir. Corre siempre un dry-run antes de `--write`.
 - `data/agent_tools.json` está en `.gitignore` y trae el token de n8n: edítalo con reemplazos puntuales y nunca muestres su contenido.
 - Mide caracteres antes de proponer texto. Límites: prompt 50.000 (mídelo también contando `\n` como `\r\n`), instrucciones de skill 20.000, description de skill 300, description de tool ~500.
 
@@ -31,6 +31,8 @@ Decisiones vigentes:
 - **Varios manifiestos o placa** (pago, liquidar, soporte, estado) → skill `pagos_varios_manifiestos`: una `buscar_mtfo`, un mensaje agrupado por estado, sin saldos de no liquidados. La SOLICITUD solo cambia lo que se dice de los LIQUIDADO. Máximo dos tareas con un correo: 4A a TATIANA (todos los CUMPLIDO y PRELIQUIDADO) y 4B a SOFIA (soportes de LIQUIDADOS con fecha de pago). `pendientes_pago` quedó para UN manifiesto: sus ejemplos con placa pasaron a esta skill.
 - **Estado de cuenta** → cédula, placa y correo; sin manifiesto; tarea a SOFIA (`pagos_descuentos_prestamos`, rama B).
 - **Directorio de agencias** → con la ciudad basta; el manifiesto es opcional.
+- **Sin forma de resolver** (Regla Global 11, 2026-11-26) → trámite o problema del transportador que ninguna skill cubre, o tool que falla sin otro camino: tarea a SOFIA "[Escalamiento Sofi] …", label `escalamiento-general`, con manifiesto o placa si aplica y correo. Los temas ajenos (hoja de vida, temas externos) siguen con la redirección a Carmen Sofía.
+- **Bienvenida** (2026-12-01, pedido de OPL) → corta, sin lista de temas, "asistente de OPL Carga" (no "virtual"), pregunta "¿Con quién tengo el gusto de hablar?". Solo se envía si el primer mensaje es un saludo sin consulta; si ya trae la consulta, Sofi saluda en media línea y responde, sin el bloque.
 - `estado_programacion_pagos` **está eliminada en la plataforma**; en el export sigue inactiva. Sus preguntas ("¿cuándo me pagan?") las cubren `estado_manifiesto` (uno) y `pagos_varios_manifiestos` (varios).
 
 Pendientes abiertos (no los resuelvas sin preguntar):
