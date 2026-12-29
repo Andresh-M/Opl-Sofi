@@ -4,8 +4,7 @@
 
 ## Descripción
 
-Retorna el estado de aceptación de una factura electrónica. Se requiere el número de documento, el nombre del remitente y su número de identificación.
- SIEMPRE que tengas los 3 datos requeridos, debes llamar esta función antes de afirmar si la factura fue aceptada, rechazada o está pendiente.
+Devuelve si una factura electrónica fue aceptada, rechazada o está pendiente. Necesita tres datos dados por el usuario: número de factura, nombre del remitente e identificación del remitente.
 
 ## Parámetros
 
@@ -24,7 +23,6 @@ Retorna el estado de aceptación de una factura electrónica. Se requiere el nú
 ## Uso en skills
 
 - **Asignada a:** [estado_factura_electronica](../skills/16-estado_factura_electronica.md)
-- **Mencionada en instrucciones de:** [facturacion_electronica_envio](../skills/15-facturacion_electronica_envio.md), [estado_factura_electronica](../skills/16-estado_factura_electronica.md)
 
 ## Metadatos
 

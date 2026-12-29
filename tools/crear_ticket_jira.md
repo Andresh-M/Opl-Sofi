@@ -10,16 +10,16 @@ Crea un ticket en Jira. `asignado` es obligatorio (sin él el ticket no se crea)
 
 | Nombre | Tipo | Requerido | Descripción |
 |---|---|---|---|
-| `labels` | array | No | Array de etiquetas para clasificar el ticket. Si se omite, se aplica ['sofi-automatico'] por defecto. Ej: ['sofi-automatico', 'transporte', 'urgente'] Debe ser un array JSON de textos, nunca un solo texto con comas. |
-| `summary` | string | Sí | Título del ticket. Formato recomendado: '[Tipo de novedad] Descripción breve - Empresa'. Ej: '[Novedad MAN-98765] Retraso en despacho - TransCargo Ltda' |
-| `asignado` | string | Sí | OBLIGATORIO · Responsable asignado del ticket. Solo tres valores literales: "TATIANA" cuando el ticket es para el Embajador Central o la Coordinadora de Cumplido y Liquidaciones (labels incluye "embajador-central"); "PORTCARGO" cuando es un pronto pago no cancelado o un anticipo no recibido (labels incluye "portcargo"); "SOFIA" en todos los demás casos. Copia el valor que indica la skill. Nunca envíes "HAMILTON" ni otro nombre: el sistema reparte automáticamente los tickets de "SOFIA" entre Sofía y Hamilton. Si se omite este campo, el sistema de creación de tickets responde 200 OK pero con el cuerpo vacío y el ticket NO se crea, aunque parezca exitoso. |
+| `labels` | array | No | Etiquetas que indica la habilidad. |
+| `summary` | string | Sí | Título del caso, con el formato que indica la habilidad. |
+| `asignado` | string | Sí | "TATIANA" si la etiqueta es embajador-central, "PORTCARGO" si es portcargo, "SOFIA" en los demás casos. La habilidad indica cuál. |
 | `categoria` | string | No | Categoría de la solicitud que clasifica el tipo de novedad. Valores posibles: 'pagos', 'certificados', 'retrasos', 'daños', 'documentación', 'anticipos', 'manifiestos' |
-| `prioridad` | string | No | OPCIONAL · Nivel de urgencia del ticket. Valores: '1' (Highest), '2' (High), '3' (Medium), '4' (Low). Default: 'media |
-| `descripcion` | string | Sí | Descripción detallada del problema capturada durante la conversación. Incluir: qué ocurrió, cuándo, quién reportó y qué acción se espera. Última línea SIEMPRE: "Correo de contacto: {correo}". Texto simple, sin símbolos decorativos. |
-| `numero_manifiesto` | string | Sí | OBLIGATORIO: número del manifiesto escrito por el usuario en ESTA conversación o resuelto con buscar_mtfo a partir de la placa que él escribió. Si aún no lo tienes, NO llames la tool: pregúntalo primero ("¿cuál es el número de manifiesto? Si no lo tienes a la mano, mándame la placa"). Nunca lo envíes vacío, como "N/A" o "pendiente", ni pongas en su lugar la placa, la cédula o un número de ejemplo. Única excepción: cuando la skill indica expresamente otro valor (FE-{factura}, CC-{cédula} o vacío). |
+| `prioridad` | string | No | "1" muy alta, "2" alta, "3" media, "4" baja. La habilidad indica cuál. |
+| `descripcion` | string | Sí | Resumen del caso con los datos que pide la habilidad. Última línea: "Correo de contacto: {correo}". |
+| `numero_manifiesto` | string | Sí | Número del manifiesto que dio el usuario o que se resolvió con buscar_mtfo. Si la habilidad indica otro valor (FE-{factura}, CC-{identificación} o vacío), usa ese. |
 | `responsable_account_id` | string | No | OPCIONAL · Account ID de Jira del responsable (necesario para asignación formal) |
-| `correo_transportador` | string | Sí | OBLIGATORIO y NUNCA vacío: correo electrónico que el transportador escribió en ESTA conversación en respuesta a tu pregunta, copiado tal cual. Si todavía no lo tienes, NO llames esta tool: pregúntale el correo primero. Nunca inventes, completes ni corrijas un correo. |
-| `telefono_transportador` | string | No | Valor de {telefono_transportador} del contexto embebido, en formato internacional sin espacios (ej. 573001234567). Si la variable viene vacía y el usuario no lo dio, omite este campo; nunca lo inventes. |
+| `correo_transportador` | string | Sí | Correo que el usuario escribió o confirmó en esta conversación, copiado tal cual. Obligatorio. |
+| `telefono_transportador` | string | No | Teléfono de "User reference" en WhatsApp Context, si "Reference type" es phone. Si no, omítelo. |
 
 ## Endpoint
 
@@ -29,14 +29,4 @@ Crea un ticket en Jira. `asignado` es obligatorio (sin él el ticket no se crea)
 
 ## Uso en skills
 
-- **Asignada a:** —
-- **Mencionada en instrucciones de:** [estado_manifiesto](../skills/01-estado_manifiesto.md), [liquidacion_manifiesto](../skills/03-liquidacion_manifiesto.md), [anticipo_no_recibido](../skills/06-anticipo_no_recibido.md), [anticipo_fecha_soporte_ach](../skills/07-anticipo_fecha_soporte_ach.md), [anticipo_descuento_valor_menor](../skills/08-anticipo_descuento_valor_menor.md), [sobre_anticipo](../skills/09-sobre_anticipo.md), [estado_programacion_pagos](../skills/11-estado_programacion_pagos.md), [pendientes_pago](../skills/12-pendientes_pago.md), [pagos_descuentos_prestamos](../skills/13-pagos_descuentos_prestamos.md), [facturacion_electronica_envio](../skills/15-facturacion_electronica_envio.md), [estado_factura_electronica](../skills/16-estado_factura_electronica.md), [certificados_tributarios](../skills/17-certificados_tributarios.md), [documentos_viaje_solicitud](../skills/22-documentos_viaje_solicitud.md), [documentos_perdidos](../skills/23-documentos_perdidos.md), [guias_devueltas_recepcion](../skills/24-guias_devueltas_recepcion.md), [firma_digital_sobres](../skills/25-firma_digital_sobres.md), [ajustes_pendientes](../skills/26-ajustes_pendientes.md), [pronto_pago_no_cancelado](../skills/34-pronto_pago_no_cancelado.md)
-
-## Metadatos
-
-| Campo | Valor |
-|---|---|
-| id | `ab571168-4549-4868-be1e-b014a3389840` |
-| agentId | `0daa08a5-24bd-46e7-8513-d8a0913e5438` |
-| createdAt | 2026-06-02 15:34:58+00 |
-| updatedAt | 2026-09-29 21:47:42.852253+00 |
+- **Asignada a:** [estado_manifiesto](../skills/01-estado_manifiesto.md), [liquidacion_manifiesto](../skills/03-liquidacion_manifiesto.md), [anticipo_no_recibido](../skills/06-anticipo_no_recibido.md), [anticipo_fecha_soporte_ach](../skills/07-anticipo_fecha_soporte_ach.md), [anticipo_descuento_valor_menor](../skills/08-anticipo_descuento_valor_menor.md), [cronograma_pagos](../skills/10-cronograma_pagos.md), [pendientes_pago](../skills/12-pendientes_pago.md), [pagos_descuentos_prestamos](../skills/13-pagos_descuentos_prestamos.md), [facturacion_electronica_envio](../skills/15-facturacion_electronica_envio.md), [estado_factura_electronica](../skills/16-estado_factura_electronica.md), [documentos_viaje_solicitud](../skills/22-documentos_viaje_solicitud.md), [documentos_perdidos](../skills/23-documentos_perdidos.md), [guias_devueltas_recepcion](../skills/24-guias_devueltas_recepcion.md), [pronto_pago_no_cancelado](../skills/34-pronto_pago_no_cancelado.md), [pagos_varios_manifiestos](../skills/35-pagos_varios_manifiestos.md), [escalamiento_general](../skills/37-escalamiento_general.md)

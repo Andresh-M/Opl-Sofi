@@ -4,13 +4,13 @@
 
 ## Descripción
 
-Ubica el despachador/agencia de un manifiesto: devuelve ciudad de origen y de destino. Úsala cuando solo hace falta saber con qué agencia o despachador comunicar al transportador (enturnamiento, horarios, dónde o a qué hora cargar, dirección de cargue/descargue, manifiesto en PDF, directorio, sobre-anticipo). Exige `numero_manifiesto`: NUNCA la llames vacía; si no lo tienes, pídelo. Para estado, saldo o fechas usa `get_manifest_status`.
+Devuelve la ciudad de origen y la de destino de un manifiesto, para saber qué agencia lo atiende. Necesita el número de manifiesto. No sirve para estado, saldo ni fechas de pago.
 
 ## Parámetros
 
 | Nombre | Tipo | Requerido | Descripción |
 |---|---|---|---|
-| `numero_manifiesto` | string | Sí | Número del manifiesto, solo dígitos (ej. 903788), escrito por el usuario en esta conversación. Nunca vacío. |
+| `numero_manifiesto` | string | Sí | Número del manifiesto, solo dígitos (ej. 000000). Nunca vacío. |
 
 ## Endpoint
 
@@ -20,8 +20,7 @@ Ubica el despachador/agencia de un manifiesto: devuelve ciudad de origen y de de
 
 ## Uso en skills
 
-- **Asignada a:** [consultar_numero_manifiesto](../skills/02-consultar_numero_manifiesto.md), [sobre_anticipo](../skills/09-sobre_anticipo.md), [oferta_carga_nacional](../skills/20-oferta_carga_nacional.md), [documentos_viaje_solicitud](../skills/22-documentos_viaje_solicitud.md), [horarios_transito](../skills/30-horarios_transito.md), [direccion_cargue_descargue](../skills/32-direccion_cargue_descargue.md), [directorio_agencias](../skills/33-directorio_agencias.md)
-- **Mencionada en instrucciones de:** [consultar_numero_manifiesto](../skills/02-consultar_numero_manifiesto.md), [sobre_anticipo](../skills/09-sobre_anticipo.md), [oferta_carga_nacional](../skills/20-oferta_carga_nacional.md), [documentos_viaje_solicitud](../skills/22-documentos_viaje_solicitud.md), [horarios_transito](../skills/30-horarios_transito.md), [direccion_cargue_descargue](../skills/32-direccion_cargue_descargue.md), [directorio_agencias](../skills/33-directorio_agencias.md)
+- **Asignada a:** [sobre_anticipo](../skills/09-sobre_anticipo.md), [oferta_carga_nacional](../skills/20-oferta_carga_nacional.md), [documentos_viaje_solicitud](../skills/22-documentos_viaje_solicitud.md), [horarios_transito](../skills/30-horarios_transito.md), [directorio_agencias](../skills/33-directorio_agencias.md)
 
 ## Metadatos
 

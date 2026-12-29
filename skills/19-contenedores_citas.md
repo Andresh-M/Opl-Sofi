@@ -7,8 +7,6 @@
 | | |
 |---|---|
 | **Tools asignadas** | — |
-| **Tools que usa la skill** | Ninguna |
-| **Mencionadas, pero NO las ejecuta** (prohibidas o solo referencia a otro flujo) | — |
 | **Knowledge bases** | — |
 
 ## Slots
@@ -20,13 +18,9 @@
 
 ## Ejemplos de enrutamiento
 
-- Necesito una cita para entrega de unidad vacía en Patios Colombia
-- cuantos dias tengo para devolver el contenedor vacio?
+- Necesito una cita para entregar una unidad vacía en Patios Colombia
 - Necesito cita para retirar un contenedor en Buenaventura
-- como saco un contenedor lleno del puerto
 - ¿Me cobran algo por cancelar la cita del contenedor?
-- que multa tengo por no ir al patio a la cita
-- necesito turno de patio para contenedor en Cartagena
 
 ## Instrucciones
 

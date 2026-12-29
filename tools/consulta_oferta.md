@@ -4,7 +4,7 @@
 
 ## Descripción
 
-Busca ofertas de CARGA DISPONIBLE (viajes nuevos para cargar) por ciudad de origen, ciudad de destino y tipo de carga, cuando el conductor busca carga o un viaje. Exige los tres datos: antes pregúntale si su camión es de carga seca o carga líquida; nunca lo supongas. NO es para lo que tiene "pendiente" de pago, ni para manifiestos, placas, anticipos o liquidaciones: nunca la llames con una placa o un manifiesto.
+Busca viajes disponibles para cargar. Necesita tres datos dados por el usuario: ciudad de origen, ciudad de destino y tipo de tráiler. No sirve para manifiestos, pagos ni anticipos.
 
 ## Parámetros
 
@@ -23,7 +23,6 @@ Busca ofertas de CARGA DISPONIBLE (viajes nuevos para cargar) por ciudad de orig
 ## Uso en skills
 
 - **Asignada a:** [oferta_carga_nacional](../skills/20-oferta_carga_nacional.md)
-- **Mencionada en instrucciones de:** [pendientes_pago](../skills/12-pendientes_pago.md), [oferta_carga_nacional](../skills/20-oferta_carga_nacional.md)
 
 ## Metadatos
 

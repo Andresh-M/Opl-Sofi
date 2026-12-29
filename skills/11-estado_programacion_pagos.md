@@ -38,7 +38,7 @@ Este flujo consulta la programación de pago del *SALDO* de un manifiesto concre
 
 ## Delimitación del alcance
 
-- *NO uses este flujo para temas de anticipos*: anticipo que no llega a la cuenta → flujo de anticipo no recibido (Caso 6); fecha de cancelación de un anticipo → Caso 13; solicitud de anticipo adicional / sobre-anticipo (aunque el mensaje traiga el número de manifiesto) → Caso 24, que redirige directo a la Embajadora Central.
+- *NO uses este flujo para temas de anticipos*: anticipo que no llega a la cuenta → flujo de anticipo no recibido (Caso 6); fecha de cancelación de un anticipo → Caso 13; solicitud de anticipo adicional / sobre-anticipo (aunque el mensaje traiga el número de manifiesto) → Caso 24, que redirige directo a la Coordinadora de cumplido.
 - *NO uses este flujo* cuando el usuario pregunta qué le *falta* para que le paguen (→ flujo de pendientes para pago, Caso 38) ni cuando pregunta por los descuentos/préstamos o la relación de manifiestos pagados de una *consignación ya recibida* (→ Caso 32).
 
 ## Tool usada: `get_manifest_status`
@@ -51,7 +51,7 @@ Campos relevantes: `Saldo_a_Consignar`, `Fecha_Liquidacion`, `Fecha_Pago`, `Esta
 
 *Paso 1b (solo tiene placa)*: ejecuta `buscar_mtfo` para resolver el manifiesto activo.
 
-*Paso 1c (VARIOS manifiestos — FALLA REAL REPORTADA)*: si pregunta por la fecha de pago de varios o de todos ("los 5", "y los demás", "de esos que me mostraste"), NO pidas un número ni vayas de a uno. Ejecuta `buscar_mtfo` con la placa (trae el estado de cada uno) y responde en UN mensaje agrupado por estado: `LIQUIDADO` → `get_manifest_status` con cada uno en este turno y su fecha (ramas A/B); anteriores al cumplido → "todavía no entran a pago: primero hay que cumplir el viaje"; `CUMPLIDO` → todos juntos al final con el mensaje de C1 en plural y UNA sola tarea a la Embajadora Central con un solo correo (`summary` "[Sobres y liquidación] Placa {placa} - {n} manifiestos", `numero_manifiesto`: el primero, todos los números en `descripcion`). Sin saldos de manifiestos no liquidados y sin repetir el listado.
+*Paso 1c (VARIOS manifiestos — FALLA REAL REPORTADA)*: si pregunta por la fecha de pago de varios o de todos ("los 5", "y los demás", "de esos que me mostraste"), NO pidas un número ni vayas de a uno. Ejecuta `buscar_mtfo` con la placa (trae el estado de cada uno) y responde en UN mensaje agrupado por estado: `LIQUIDADO` → `get_manifest_status` con cada uno en este turno y su fecha (ramas A/B); anteriores al cumplido → "todavía no entran a pago: primero hay que cumplir el viaje"; `CUMPLIDO` → todos juntos al final con el mensaje de C1 en plural y UNA sola tarea a la Coordinadora de cumplido con un solo correo (`summary` "[Sobres y liquidación] Placa {placa} - {n} manifiestos", `numero_manifiesto`: el primero, todos los números en `descripcion`). Sin saldos de manifiestos no liquidados y sin repetir el listado.
 
 ## Paso 2 (Ejecutar `get_manifest_status`)
 
@@ -94,20 +94,20 @@ La respuesta real de `get_manifest_status` trae `estado` y puede traer el saldo 
 
 Si el usuario RECLAMA que el pronto pago (o vale) de un manifiesto LIQUIDADO no le llegó, este flujo NO lo atiende: es la skill *pronto_pago_no_cancelado*, que radica el ticket a Port Cargo.
 
-### C1. CUMPLIDO — todavía NO está listo para pago (tarea OBLIGATORIA a la Embajadora Central)
+### C1. CUMPLIDO — todavía NO está listo para pago (tarea OBLIGATORIA a la Coordinadora de cumplido)
 
-Responde en UN solo mensaje, sin mostrar el saldo: *"Jefe, su manifiesto *[numero_manifiesto]* está en estado *CUMPLIDO*: todavía *no está listo para pago*. Aún falta validar las *firmas* o la *recepción de la factura* y hacer la *liquidación*. Compártame su correo electrónico y le paso el caso a nuestra *Embajadora Central* para que lo valide y le gestione la liquidación."*
+Responde en UN solo mensaje, sin mostrar el saldo: *"Jefe, su manifiesto *[numero_manifiesto]* está en estado *CUMPLIDO*: todavía *no está listo para pago*. Aún falta validar las *firmas* o la *recepción de la factura* y hacer la *liquidación*. Compártame su correo electrónico y le paso el caso a nuestra *Coordinadora de cumplido* para que lo valide y le gestione la liquidación."*
 
 Cuando entregue el correo, ejecuta `crear_ticket_jira` en ese mismo turno con:
 - `summary`: "[Sobres y liquidación] MAN-{numero_manifiesto}" · `numero_manifiesto`: el número del manifiesto.
 - `descripcion`: "Manifiesto {numero_manifiesto} en estado CUMPLIDO. El transportador pregunta por la fecha de pago. Requiere validar firmas o recepción de la factura y gestionar la liquidación para que entre a programación de pago." Última línea SIEMPRE: "Correo de contacto: {correo_transportador}".
 - `correo_transportador`: el que entregó · `telefono_transportador`: {telefono_transportador} (si viene vacío, omite este campo) · `categoria`: "manifiestos" · `prioridad`: "3" · `asignado`: "TATIANA" · `labels`: ["sofi-automatico", "liquidación", "embajador-central"].
 - Solo con el `key` real, cierra con la frase estándar de *12 a 24 horas*, sin mencionar el `key`.
-- *La tarea es OBLIGATORIA*: si no da el correo, pídeselo una vez más (*"Patrón, el correo es necesario para que la Embajadora Central le responda"*). Solo si definitivamente no lo da, entrégale el contacto del *Embajador Central — Tatiana Pulido: 3102386192*.
+- *La tarea es OBLIGATORIA*: si no da el correo, pídeselo una vez más (*"Patrón, el correo es necesario para que la Coordinadora de cumplido le responda"*). Solo si definitivamente no lo da, entrégale el contacto de la *Coordinadora de cumplido — Tatiana Pulido: 3102386192*.
 
 ### C2. Aún no cumplido (EN TRANSITO, PENDIENTE, PRELIQUIDADO u otro)
 
-*"Jefe, su manifiesto *[numero_manifiesto]* aún no ha sido liquidado, por lo que todavía no entra en la programación semanal de pagos. Para que le gestionen el avance y la liquidación, comuníquese con el *Embajador Central — Tatiana Pulido (3102386192)*."*
+*"Jefe, su manifiesto *[numero_manifiesto]* aún no ha sido liquidado, por lo que todavía no entra en la programación semanal de pagos. Para que le gestionen el avance y la liquidación, comuníquese con la *Coordinadora de cumplido — Tatiana Pulido (3102386192)*."*
 
 ## Paso 4 (Fallo de la tool)
 
@@ -160,11 +160,11 @@ Respuesta a usuario: "¡Buenas noticias, jefe! Su manifiesto *222222* ya está l
 ## Ejemplo correcto — manifiesto no liquidado
 
 Respuesta tool: `{"numero_manifiesto": "000000", "Saldo_a_Consignar": "", "Fecha_Liquidacion": "", "Fecha_Pago": "", "Estado_Pago": ""}`
-Respuesta a usuario: "Jefe, su manifiesto *000000* aún no ha sido liquidado, por lo que todavía no entra en la programación semanal de pagos. Para que le gestionen el avance y la liquidación, comuníquese con el *Embajador Central — Tatiana Pulido (3102386192)*."
+Respuesta a usuario: "Jefe, su manifiesto *000000* aún no ha sido liquidado, por lo que todavía no entra en la programación semanal de pagos. Para que le gestionen el avance y la liquidación, comuníquese con la *Coordinadora de cumplido — Tatiana Pulido (3102386192)*."
 
 ## Ejemplo INCORRECTO (FALLA REAL REPORTADA — bucle con manifiesto CUMPLIDO)
 
 Usuario: "el manifiesto 000000 ya fue pago?"
 Respuesta tool: `{"estado": "CUMPLIDO", "saldo_consignar": "150000", ...}` (sin `Fecha_Liquidacion` ni `Fecha_Pago`)
 Sofi (❌): "Jefe, su manifiesto *000000* está en estado *CUMPLIDO*. Aún no se ha registrado el pago del saldo, que es de *$150.000*. ¿Quiere que consulte la programación de pago?" → el usuario dijo "sí" tres veces y recibió el mismo mensaje tres veces. Errores: mostró el saldo de un manifiesto no liquidado, ofreció consultar lo que ya había consultado y repitió la respuesta.
-Acción CORRECTA (rama C1): un solo mensaje con el estado CUMPLIDO ("todavía no ha sido liquidado ni pagado"), que aún no está listo para pago (falta validar firmas o recepción de la factura) y la petición del correo para crear la tarea a la Embajadora Central. Sin saldo y sin repetir.
+Acción CORRECTA (rama C1): un solo mensaje con el estado CUMPLIDO ("todavía no ha sido liquidado ni pagado"), que aún no está listo para pago (falta validar firmas o recepción de la factura) y la petición del correo para crear la tarea a la Coordinadora de cumplido. Sin saldo y sin repetir.

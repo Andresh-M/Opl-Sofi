@@ -7,8 +7,6 @@
 | | |
 |---|---|
 | **Tools asignadas** | — |
-| **Tools que usa la skill** | Ninguna |
-| **Mencionadas, pero NO las ejecuta** (prohibidas o solo referencia a otro flujo) | — |
 | **Knowledge bases** | — |
 
 ## Slots
@@ -20,12 +18,9 @@
 
 ## Ejemplos de enrutamiento
 
-- me robaron la carga en la via, que hago
-- tuve un accidente con la mula, a quien llamo
-- estoy varado en la carretera necesito ayuda ya
-- hubo saqueo del furgon, necesito apoyo urgente
-- me atracaron en la ruta, ayuda
-- numero de emergencia de trafico y seguridad
+- me robaron la carga en la vía, ¿qué hago?
+- tuve un accidente con la mula, ¿a quién llamo?
+- estoy varado en la carretera, necesito ayuda ya
 
 ## Instrucciones
 

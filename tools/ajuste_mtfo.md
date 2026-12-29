@@ -4,14 +4,13 @@
 
 ## Descripción
 
-Retorna el motivo de ajuste y la cuenta por pagar (CxP) aplicada a un manifiesto dado su número.
- SIEMPRE que el usuario pregunte por un ajuste (existente, pendiente o su motivo), debes llamar esta función antes de responder — nunca asumas que el ajuste no existe o ya fue recibido sin haberla llamado.
+Devuelve los ajustes de un manifiesto: motivo y cuenta por pagar. Necesita el número de manifiesto. Úsala cuando el usuario pregunta por un ajuste.
 
 ## Parámetros
 
 | Nombre | Tipo | Requerido | Descripción |
 |---|---|---|---|
-| `n_manifiesto` | string | Sí | Número único del manifiesto o guía de transporte afectada. Ej: '734420' |
+| `n_manifiesto` | string | Sí | Número del manifiesto, solo dígitos (ej. 000000). |
 
 ## Endpoint
 
@@ -21,8 +20,7 @@ Retorna el motivo de ajuste y la cuenta por pagar (CxP) aplicada a un manifiesto
 
 ## Uso en skills
 
-- **Asignada a:** —
-- **Mencionada en instrucciones de:** [consultar_numero_manifiesto](../skills/02-consultar_numero_manifiesto.md), [anticipo_descuento_valor_menor](../skills/08-anticipo_descuento_valor_menor.md), [ajustes_pendientes](../skills/26-ajustes_pendientes.md)
+- **Asignada a:** [ajustes_pendientes](../skills/26-ajustes_pendientes.md)
 
 ## Metadatos
 

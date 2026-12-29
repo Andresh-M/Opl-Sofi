@@ -21,6 +21,18 @@ Responde en español. Haz commit solo cuando el usuario lo pida.
 - **Escribir la frase prohibida la refuerza**: Sofi repetía "uno por uno" porque las reglas lo nombraban. Describe la conducta correcta.
 - Antes de corregir una skill por una falla, averigua **qué skill atendió cada turno** (etiquetas "Skill:" y "Tool llamada" del log). Si el router eligió mal, la corrección va en descriptions y ejemplos, no en instrucciones.
 
+## Optimización en prueba (2026-12-29)
+
+A pedido del usuario se aplicó en local `01-sofi-opl-optimization.md` (secciones 3 a 8). **Está sin probar en la plataforma y sin commit.** Mientras dure la prueba, esta sección manda sobre lo que digan "Estado al 2026-11-24" y la skill `opl-sofi` acerca de tamaños, número de skills, numeración de reglas globales y bloques "FALLA REAL".
+
+- **Versión anterior completa** en `respaldo/2026-12-29-antes-optimizacion/` (ignorada por git porque incluye el token de n8n). Para volver atrás, copia esos archivos encima y borra `Instrucciones-WhatsApp.md` y las skills 36 a 39.
+- **34 → 30 skills activas.** Nuevas: `fuera_de_alcance`, `escalamiento_general`, `contacto_otras_areas` (absorbe internacional, equipos, PQR, vetos y cuenta bancaria) y `certificados_y_polizas`. `horarios_transito` absorbe `direccion_cargue_descargue`.
+- **Tope nuevo por skill: 9.000 caracteres.** Las skills no repiten la base ni citan "Regla Global N", "Caso N" o "C1–C6".
+- **`consultar_tercero`** no estaba en el documento: se añadió como sección del prompt base ("Datos registrados del usuario"), como excepción en los guardrails y en el campo `tools` de las skills que usan placa, titular, identificación o correo. El teléfono sale de "User reference", no de `{telefono_transportador}` ni de un número fijo.
+- **"Coordinadora de cumplido"** (2026-12-29, decisión del usuario): así se nombra a Tatiana Pulido ante el transportador. No se escribe "Embajadora Central" ni "Embajador Central" en el prompt ni en las skills. El label `embajador-central` y `asignado: "TATIANA"` no cambian. Las menciones de abajo con el nombre anterior son históricas.
+- **El campo `tools` de cada skill ahora está lleno**, por si la plataforma solo da las tools asignadas a la skill activa (el documento dice eso; las pruebas anteriores sugerían lo contrario).
+- Siguiente paso acordado: el usuario prueba esta versión y después se aplican las recomendaciones del análisis.
+
 ## Estado al 2026-11-24
 
 **Sin subir a la plataforma ni commitear** (todo en local): Reglas Globales 8 (celular de pagos 3102571225), 9 (varios manifiestos agrupados por estado) y 10 (PRELIQUIDADO) del prompt; la skill nueva `pagos_varios_manifiestos` (`skills/35-…`); y cambios en `anticipo_no_recibido`, `liquidacion_manifiesto`, `pendientes_pago`, `pagos_descuentos_prestamos`, `estado_manifiesto`, `consultar_numero_manifiesto`, `cronograma_pagos`, `guias_devueltas_recepcion`, `directorio_agencias` y la tool `crear_ticket_jira`. Revisa `git diff` antes de subir.
