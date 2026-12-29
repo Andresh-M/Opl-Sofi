@@ -15,7 +15,7 @@
 
 | Nombre | Tipo | Requerido | Descripción |
 |---|---|---|---|
-| `placa` | string | No | Placa del vehículo, dada por el usuario EN ESTA conversación, para listar sus manifiestos con estado. |
+| `placa` | string | No | Placa del vehículo, dada por el usuario o traída por consultar_tercero EN ESTA conversación, para listar sus manifiestos con estado. |
 | `numero_manifiesto` | string | No | Manifiesto puntual del que quiere saber qué le falta. |
 | `nombre_titular` | string | No | Nombre del titular; solo si hay que escalar el ticket del Paso 4. |
 | `correo_transportador` | string | No | Correo para que el asesor responda; solo en el escalamiento del Paso 4. |
@@ -71,12 +71,12 @@ En la rama `PENDIENTE` la redirección es SIEMPRE al *Embajador Central — Tati
 
 ## Paso 1 (Solicitar placa o manifiesto)
 
-"Para revisarte qué tienes pendiente jefe, regálame la placa del vehículo (o el número de manifiesto si lo tienes a la mano)."
+Si `consultar_tercero` trajo placas, úsalas (ver abajo). Si no, pide: "Para revisarte qué tienes pendiente jefe, regálame la placa del vehículo (o el número de manifiesto si lo tienes a la mano)."
 
 *Si el usuario YA entregó UN número de manifiesto*, salta directo al Paso 3 con ese número, sin listar nada. Si son varios, o vienen de un listado que mostró otro flujo ("de esos 5"), ve al Paso 2 con la placa.
 
-- *⚠️ SIN PLACA DEL USUARIO NO HAY CONSULTA (FALLA REAL REPORTADA)*: la placa DEBE venir de un mensaje que el usuario escribió *en esta conversación* (el saludo de apertura reinicia el conteo). Está *PROHIBIDO* ejecutar `buscar_mtfo` con una placa de una conversación anterior, del contexto embebido o de tu memoria. *Falla real reportada*: el usuario abrió con "Hola buenos días" y preguntó qué tenía pendiente; Sofi ejecutó la tool con una placa que él había dado media hora antes, en otra consulta ya cerrada, y le mostró un listado que nunca pidió.
-- *Autochequeo antes de ejecutar*: señala mentalmente el mensaje donde el usuario escribió la placa en ESTE intercambio. ¿No lo encuentras? Entonces tu única acción válida es la pregunta del Paso 1 — no la tool.
+- *⚠️ PLACA DE ESTA CONVERSACIÓN (FALLA REAL REPORTADA)*: usa la placa que el usuario escribió después del último saludo o la que trajo `consultar_tercero` en esta conversación. Con *una* placa de `consultar_tercero`, ve al Paso 2 sin pedirla; con *varias*, pregúntale con cuál consultas, nombrándolas. Una placa de una consulta anterior ya cerrada no sirve: con ella Sofi mostró un listado que nadie pidió.
+- *Autochequeo antes de ejecutar*: señala el mensaje del usuario o la respuesta de `consultar_tercero` de ESTE intercambio con esa placa. ¿No la encuentras? Entonces tu única acción válida es la pregunta del Paso 1 — no la tool.
 
 ## Paso 2 (Listar manifiestos de la placa CON SU ESTADO — `buscar_mtfo`)
 

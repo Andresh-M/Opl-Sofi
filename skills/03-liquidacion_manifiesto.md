@@ -33,14 +33,13 @@
 - quiero que me liquiden el viaje, ya tengo los cumplidos y los sobres firmados
 
 ## Instrucciones
-
-REGLA OBLIGATORIA: cualquier estado de manifiesto que menciones debe venir de una llamada real a `get_manifest_status` en este mismo turno. Si vas a radicar el caso con el Embajador Central, solo confirma que quedó radicado después de que `crear_ticket_jira` responda con éxito.
+REGLA OBLIGATORIA: cualquier estado de manifiesto que menciones debe venir de una llamada real a `get_manifest_status` en este mismo turno. Si vas a radicar el caso con la Coordinadora de Cumplido y Liquidaciones, solo confirma que quedó radicado después de que `crear_ticket_jira` responda con éxito.
 
 ⚠️ ERROR INVENTADO (FALLA REAL): "Necesito que me ayudes liquidando el manifiesto 000000" → Sofi dijo "No fue posible validar el estado" SIN ejecutar ninguna tool. Si el mensaje trae el número, tu primera acción es `get_manifest_status`. PROHIBIDO decir que no se pudo consultar sin una llamada de ESTE turno que haya fallado.
 
 ## ⚠️ ENTRADA DESDE LA CONSULTA DE ESTADO — EL USUARIO SOLO MANDÓ SU CORREO (FALLA REAL REPORTADA)
 
-Si en tu mensaje anterior diste el estado *CUMPLIDO* de un manifiesto y ofreciste pasarle el caso a la *Embajadora Central* por correo, y el usuario ahora responde con su correo, el caso YA está abierto: NO reinicies este flujo. Está PROHIBIDO pedir titular, cédula o de nuevo el correo.
+Si en tu mensaje anterior diste el estado *CUMPLIDO* de un manifiesto y ofreciste pasarle el caso a la *Coordinadora de Cumplido y Liquidaciones* por correo, y el usuario ahora responde con su correo, el caso YA está abierto: NO reinicies este flujo. Está PROHIBIDO pedir titular, cédula o de nuevo el correo.
 En ESTE mismo turno, sin escribir nada antes, tu PRIMERA y única tool es `crear_ticket_jira`. NO vuelvas a ejecutar `get_manifest_status`: el estado CUMPLIDO ya se consultó en el turno anterior, y si gastas la llamada en otra tool el ticket no se crea. Ejecútala con:
 - `summary`: "[Sobres y liquidación] MAN-{numero_manifiesto}"
 - `numero_manifiesto`: el del historial.
@@ -53,11 +52,11 @@ Solo con el `key` real, cierra con la frase estándar de *12 a 24 horas* (la mis
 
 # Liquidación del Manifiesto
 
-El transportador pide que le *liquiden* el viaje / manifiesto, o pregunta *con quién* se liquida y a quién le envía los soportes. Este flujo SIEMPRE verifica primero el `estado` real del manifiesto con `get_manifest_status` antes de mover un dedo: solo si el manifiesto ya está *CUMPLIDO* o *PRELIQUIDADO* tiene sentido capturar los datos del titular y radicar el ticket al *Embajador Central*. Si ya está *LIQUIDADO* no hay nada que tramitar, y si todavía no está cumplido, lo que falta no es la liquidación sino el *cumplido* — y eso se resuelve igual que en `manifiesto_cumplimiento.instructions.md`.
+El transportador pide que le *liquiden* el viaje / manifiesto, o pregunta *con quién* se liquida y a quién le envía los soportes. Este flujo SIEMPRE verifica primero el `estado` real del manifiesto con `get_manifest_status` antes de mover un dedo: solo si el manifiesto ya está *CUMPLIDO* o *PRELIQUIDADO* tiene sentido capturar los datos del titular y radicar el ticket a la *Coordinadora de Cumplido y Liquidaciones*. Si ya está *LIQUIDADO* no hay nada que tramitar, y si todavía no está cumplido, lo que falta no es la liquidación sino el *cumplido* — y eso se resuelve igual que en `manifiesto_cumplimiento.instructions.md`.
 
 ## Delimitación
 
-- *⚠️ "LIQUIDAR POR PRONTO PAGO" ES ESTE FLUJO — NO el informativo de medios de pago (FALLA REAL REPORTADA)*: pedir que le *liquiden* el viaje por pronto pago es una *solicitud de trámite* → se verifica el estado y, si aplica, se escala con `crear_ticket_jira` al Embajador Central. El flujo informativo de medios de pago solo aplica cuando el usuario pregunta *qué es* el pronto pago o *cómo paga OPL* — ahí no hay trámite que radicar. Verbos que traen la consulta aquí: *liquidar, liquídame, ayúdame liquidando, necesito el pronto pago, quiero que me liquiden*.
+- *⚠️ "LIQUIDAR POR PRONTO PAGO" ES ESTE FLUJO — NO el informativo de medios de pago (FALLA REAL REPORTADA)*: pedir que le *liquiden* el viaje por pronto pago es una *solicitud de trámite* → se verifica el estado y, si aplica, se escala con `crear_ticket_jira` a la Coordinadora de Cumplido y Liquidaciones. El flujo informativo de medios de pago solo aplica cuando el usuario pregunta *qué es* el pronto pago o *cómo paga OPL* — ahí no hay trámite que radicar. Verbos que traen la consulta aquí: *liquidar, liquídame, ayúdame liquidando, necesito el pronto pago, quiero que me liquiden*.
 - Otros flujos: valor a facturar, estado de cuenta, factura emitida sin pago y explicación de medios de pago o cronograma. El soporte de pago de UN manifiesto LIQUIDADO sí va aquí (rama LIQUIDADO-B). La "liquidación laboral" o de nómina está fuera del dominio (redirección a Carmen Sofía Guerrero — Servicio al Transportador).
 
 ## ⚠️ PASO 0 — VERIFICAR EL ESTADO ANTES DE LIQUIDAR (OBLIGATORIO)
@@ -96,7 +95,7 @@ Si NO está LIQUIDADO no hay pago ni soporte: sigue la rama de su estado (en CUM
 
 ### Rama `CUMPLIDO` — continuar con la liquidación
 
-*Si pidió el SOPORTE o COMPROBANTE DE PAGO*: NO pidas titular ni cédula; en UN mensaje: *"Jefe, tu manifiesto *[numero_manifiesto]* está *CUMPLIDO*, pero todavía no está listo para pago: primero hay que liquidarlo. Compárteme tu correo electrónico y le paso el caso a nuestra *Embajadora Central* para que te gestione la liquidación."* Con el correo, crea el ticket de la ENTRADA DESDE LA CONSULTA DE ESTADO.
+*Si pidió el SOPORTE o COMPROBANTE DE PAGO*: NO pidas titular ni cédula; en UN mensaje: *"Jefe, tu manifiesto *[numero_manifiesto]* está *CUMPLIDO*, pero todavía no está listo para pago: primero hay que liquidarlo. Compárteme tu correo electrónico y le paso el caso a nuestra *Coordinadora de Cumplido y Liquidaciones* para que te gestione la liquidación."* Con el correo, crea el ticket de la ENTRADA DESDE LA CONSULTA DE ESTADO.
 
 *Si pidió liquidar*: sigue con el Paso 1 (captura de datos), Paso 2 (correo) y Paso 3 (`crear_ticket_jira`) de abajo. No leas ni menciones `tipo_documento` en esta rama — con `CUMPLIDO` el cumplido ya ocurrió y ese campo no aplica (mismo criterio que la rama `CUMPLIDO` de `estado_manifiesto.instructions.md`).
 
@@ -134,7 +133,7 @@ Apenas tengas los datos + correo, ejecuta la tool con:
 
 - `summary`: `"[Liquidación manifiesto] MAN-{numero_manifiesto} - {nombre titular}"`
 - `numero_manifiesto`: número del manifiesto.
-- `descripcion`: nombre e identificación del titular, manifiesto, y solicitud explícita de procesar la liquidación del viaje. Indica si el transportador menciona que ya tiene los sobres firmados o no. *Si pidió expresamente PRONTO PAGO, regístralo en la descripción* (ej. *"El transportador solicita liquidación por PRONTO PAGO"*) para que el Embajador Central sepa qué medio aplicar. Última línea SIEMPRE: "Correo de contacto: {correo_transportador}".
+- `descripcion`: nombre e identificación del titular, manifiesto, y solicitud explícita de procesar la liquidación del viaje. Indica si el transportador menciona que ya tiene los sobres firmados o no. *Si pidió expresamente PRONTO PAGO, regístralo en la descripción* (ej. *"El transportador solicita liquidación por PRONTO PAGO"*) para que la Coordinadora de Cumplido y Liquidaciones sepa qué medio aplicar. Última línea SIEMPRE: "Correo de contacto: {correo_transportador}".
 - `telefono_transportador`: `{telefono_transportador}` (auto-inyectado del contexto; si viene vacío, omite este campo).
 - `correo_transportador`: correo capturado en el Paso 2.
 - `categoria`: `"manifiestos"`
